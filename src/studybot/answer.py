@@ -21,6 +21,7 @@ import json
 import os
 import re
 import sys
+import time
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -180,9 +181,15 @@ class OpenAICompatLLM:
 
     def complete(self, system: str, user: str) -> str:
         headers = {"Authorization": f"Bearer {self.key}"} if self.key else {}
-        reply = self._client.post(
-            f"{self.base_url}/chat/completions", json=self._payload(system, user), headers=headers
-        )
+        for attempt in range(6):  # free tiers rate-limit: wait and retry on 429 / 503
+            reply = self._client.post(
+                f"{self.base_url}/chat/completions",
+                json=self._payload(system, user),
+                headers=headers,
+            )
+            if reply.status_code not in (429, 503) or attempt == 5:
+                break
+            time.sleep(min(10 * 2**attempt, 60))
         reply.raise_for_status()
         message = reply.json()["choices"][0]["message"]
         for call in message.get("tool_calls") or []:
