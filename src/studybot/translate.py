@@ -72,9 +72,9 @@ def default_translator(cache_path: str | Path) -> QueryTranslator:
 
         def __call__(self, system: str, user: str) -> str:
             if self.llm is None:
-                from studybot.answer import AnthropicLLM
+                from studybot.answer import make_llm
 
-                self.llm = AnthropicLLM(max_tokens=200)
+                self.llm = make_llm(max_tokens=200)
             return self.llm.complete(system, user)
 
     return QueryTranslator(Lazy(), cache_path)

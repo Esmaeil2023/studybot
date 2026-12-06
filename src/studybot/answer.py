@@ -134,6 +134,72 @@ class AnthropicLLM:
         return "".join(block.text for block in reply.content if block.type == "text")
 
 
+class OpenAICompatLLM:
+    """Any OpenAI-compatible chat endpoint (Gemini, Groq, Ollama, ...), over plain HTTP.
+
+    Settings come from .env: STUDYBOT_LLM_BASE_URL (e.g. https://generativelanguage.googleapis.com/
+    v1beta/openai), STUDYBOT_LLM (model name), STUDYBOT_LLM_API_KEY (or LLM_API_KEY in a container).
+    Ollama needs no key. Needs `pip install -e ".[openai]"`."""
+
+    def __init__(
+        self, model: str, max_tokens: int = 1200, tool: dict | None = None, base_url: str = ""
+    ):
+        load_env()
+        self.base_url = (base_url or os.environ.get("STUDYBOT_LLM_BASE_URL", "")).rstrip("/")
+        if not self.base_url:
+            raise SystemExit("STUDYBOT_PROVIDER=openai needs STUDYBOT_LLM_BASE_URL in .env")
+        self.key = os.environ.get("STUDYBOT_LLM_API_KEY") or os.environ.get("LLM_API_KEY") or ""
+        try:
+            import httpx
+        except ImportError as error:  # pragma: no cover - depends on the environment
+            raise SystemExit('this provider needs: pip install -e ".[openai]"') from error
+        self.name = model
+        self.max_tokens = max_tokens
+        self.tool = tool
+        self._client = httpx.Client(timeout=90)
+
+    def _payload(self, system: str, user: str) -> dict:
+        body: dict = {
+            "model": self.name,
+            "max_tokens": self.max_tokens,
+            "temperature": 0,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+        }
+        if self.tool:
+            function = {
+                "name": self.tool["name"],
+                "description": self.tool.get("description", ""),
+                "parameters": self.tool["input_schema"],
+            }
+            body["tools"] = [{"type": "function", "function": function}]
+            body["tool_choice"] = {"type": "function", "function": {"name": self.tool["name"]}}
+        return body
+
+    def complete(self, system: str, user: str) -> str:
+        headers = {"Authorization": f"Bearer {self.key}"} if self.key else {}
+        reply = self._client.post(
+            f"{self.base_url}/chat/completions", json=self._payload(system, user), headers=headers
+        )
+        reply.raise_for_status()
+        message = reply.json()["choices"][0]["message"]
+        for call in message.get("tool_calls") or []:
+            return call["function"]["arguments"]  # already a JSON string
+        return message.get("content") or ""
+
+
+def make_llm(model: str | None = None, **kwargs):
+    """The answering model chosen by STUDYBOT_PROVIDER: anthropic (default) or openai
+    (any OpenAI-compatible endpoint). The judge and the faithfulness check always stay on Claude."""
+    load_env()
+    model = model or os.environ.get("STUDYBOT_LLM", DEFAULT_MODEL)
+    if os.environ.get("STUDYBOT_PROVIDER", "anthropic").lower() == "openai":
+        return OpenAICompatLLM(model, **kwargs)
+    return AnthropicLLM(model, **kwargs)
+
+
 # ---------------------------------------------------------------- prompt and parsing
 
 
@@ -308,7 +374,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--chunks", default="data/processed/chunks.jsonl")
     parser.add_argument("--questions", default="data/eval/questions.jsonl")
     parser.add_argument("--k", type=int, default=TOP_K, help="chunks shown to the model")
-    parser.add_argument("--llm", default=DEFAULT_MODEL)
+    parser.add_argument("--llm", default=None, help="model name (default: STUDYBOT_LLM or Haiku)")
     parser.add_argument("--model", default="intfloat/multilingual-e5-base")
     parser.add_argument("--reranker-model", default="BAAI/bge-reranker-v2-m3")
     parser.add_argument("--candidates", type=int, default=20)
@@ -331,7 +397,7 @@ def main(argv: list[str] | None = None) -> int:
 
     chunks = load_chunks(args.chunks)
     pipeline = Pipeline(
-        build_retriever(chunks, args), chunks, AnthropicLLM(args.llm, tool=ANSWER_TOOL), args.k
+        build_retriever(chunks, args), chunks, make_llm(args.llm, tool=ANSWER_TOOL), args.k
     )
     by_id = {c.chunk_id: c for c in chunks}
 
@@ -360,7 +426,7 @@ def main(argv: list[str] | None = None) -> int:
     out = Path(args.out_dir) / f"answers_{args.split}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     report = {
-        "llm": args.llm,
+        "llm": getattr(pipeline.llm, "name", args.llm),
         "k": args.k,
         "translate": not args.no_translate,
         "metrics": metrics,

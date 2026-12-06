@@ -1,0 +1,67 @@
+import json
+
+import httpx
+import pytest
+
+from studybot import answer as ans
+
+
+def make(monkeypatch, handler, **env):
+    for key in ("STUDYBOT_PROVIDER", "STUDYBOT_LLM", "STUDYBOT_LLM_API_KEY", "LLM_API_KEY"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("STUDYBOT_LLM_BASE_URL", "http://provider.test/v1/")
+    monkeypatch.setattr(ans, "load_env", lambda *a, **k: None)
+    for key, value in env.items():
+        monkeypatch.setenv(key, value)
+    llm = ans.OpenAICompatLLM("some-model", tool=ans.ANSWER_TOOL)
+    llm._client = httpx.Client(transport=httpx.MockTransport(handler))
+    return llm
+
+
+def test_tool_call_arguments_are_returned_as_json(monkeypatch):
+    seen = {}
+
+    def handler(request):
+        seen["url"] = str(request.url)
+        seen["auth"] = request.headers.get("authorization")
+        seen["body"] = json.loads(request.content)
+        call = {"function": {"name": "answer", "arguments": '{"answerable": false}'}}
+        return httpx.Response(200, json={"choices": [{"message": {"tool_calls": [call]}}]})
+
+    llm = make(monkeypatch, handler, STUDYBOT_LLM_API_KEY="k1")
+    assert llm.complete("sys", "usr") == '{"answerable": false}'
+    assert seen["url"] == "http://provider.test/v1/chat/completions"
+    assert seen["auth"] == "Bearer k1"
+    assert seen["body"]["tool_choice"]["function"]["name"] == "answer"
+    assert seen["body"]["messages"][0] == {"role": "system", "content": "sys"}
+
+
+def test_plain_text_reply_is_the_fallback_and_no_key_sends_no_header(monkeypatch):
+    seen = {}
+
+    def handler(request):
+        seen["auth"] = request.headers.get("authorization")
+        return httpx.Response(200, json={"choices": [{"message": {"content": "{}"}}]})
+
+    llm = make(monkeypatch, handler)
+    assert llm.complete("s", "u") == "{}"
+    assert seen["auth"] is None
+
+
+def test_http_errors_are_raised(monkeypatch):
+    llm = make(monkeypatch, lambda request: httpx.Response(429, json={}))
+    with pytest.raises(httpx.HTTPStatusError):
+        llm.complete("s", "u")
+
+
+def test_make_llm_picks_the_provider(monkeypatch):
+    monkeypatch.setattr(ans, "load_env", lambda *a, **k: None)
+    monkeypatch.setattr(ans, "AnthropicLLM", lambda model, **kw: ("anthropic", model))
+    monkeypatch.delenv("STUDYBOT_LLM", raising=False)
+    monkeypatch.delenv("STUDYBOT_PROVIDER", raising=False)
+    assert ans.make_llm() == ("anthropic", ans.DEFAULT_MODEL)
+    monkeypatch.setenv("STUDYBOT_PROVIDER", "openai")
+    monkeypatch.setenv("STUDYBOT_LLM_BASE_URL", "http://x/v1")
+    monkeypatch.setenv("STUDYBOT_LLM", "gemini-x")
+    llm = ans.make_llm()
+    assert isinstance(llm, ans.OpenAICompatLLM) and llm.name == "gemini-x"
