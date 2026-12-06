@@ -48,3 +48,18 @@ def cfg():
 def small_cfg():
     """Small limits, so the short test document has to be split."""
     return ChunkConfig(max_words=80, min_words=20)
+
+
+@pytest.fixture(autouse=True)
+def _ignore_local_env(monkeypatch):
+    """Tests must not depend on the developer's .env (provider, keys, model names)."""
+    from studybot import answer
+
+    monkeypatch.setattr(answer, "load_env", lambda *a, **k: None)
+    for name in (
+        "STUDYBOT_PROVIDER",
+        "STUDYBOT_LLM",
+        "STUDYBOT_LLM_BASE_URL",
+        "STUDYBOT_LLM_API_KEY",
+    ):
+        monkeypatch.delenv(name, raising=False)

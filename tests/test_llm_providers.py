@@ -49,7 +49,7 @@ def test_plain_text_reply_is_the_fallback_and_no_key_sends_no_header(monkeypatch
 
 
 def test_http_errors_are_raised(monkeypatch):
-    llm = make(monkeypatch, lambda request: httpx.Response(429, json={}))
+    llm = make(monkeypatch, lambda request: httpx.Response(500, json={}))
     with pytest.raises(httpx.HTTPStatusError):
         llm.complete("s", "u")
 
@@ -65,3 +65,17 @@ def test_make_llm_picks_the_provider(monkeypatch):
     monkeypatch.setenv("STUDYBOT_LLM", "gemini-x")
     llm = ans.make_llm()
     assert isinstance(llm, ans.OpenAICompatLLM) and llm.name == "gemini-x"
+
+
+def test_rate_limit_is_retried(monkeypatch):
+    monkeypatch.setattr(ans.time, "sleep", lambda s: None)
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        if len(calls) < 3:
+            return httpx.Response(429, json={})
+        return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+
+    assert make(monkeypatch, handler).complete("s", "u") == "ok"
+    assert len(calls) == 3
