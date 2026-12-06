@@ -61,5 +61,6 @@ def _ignore_local_env(monkeypatch):
         "STUDYBOT_LLM",
         "STUDYBOT_LLM_BASE_URL",
         "STUDYBOT_LLM_API_KEY",
+        "STUDYBOT_LLM_REASONING",
     ):
         monkeypatch.delenv(name, raising=False)

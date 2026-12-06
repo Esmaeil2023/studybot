@@ -79,3 +79,18 @@ def test_rate_limit_is_retried(monkeypatch):
 
     assert make(monkeypatch, handler).complete("s", "u") == "ok"
     assert len(calls) == 3
+
+
+def test_timeout_is_retried_and_reasoning_effort_is_sent(monkeypatch):
+    monkeypatch.setattr(ans.time, "sleep", lambda s: None)
+    monkeypatch.setenv("STUDYBOT_LLM_REASONING", "low")
+    calls = []
+
+    def handler(request):
+        calls.append(json.loads(request.content))
+        if len(calls) == 1:
+            raise httpx.ReadTimeout("slow", request=request)
+        return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+
+    assert make(monkeypatch, handler).complete("s", "u") == "ok"
+    assert len(calls) == 2 and calls[0]["reasoning_effort"] == "low"
