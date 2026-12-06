@@ -12,6 +12,8 @@ Settings come from environment variables, so the same image runs locally and in 
     LLM_API_KEY / ANTHROPIC_API_KEY   key for the model (never baked into the image)
     STUDYBOT_CHUNKS    path to chunks.jsonl            (default data/processed/chunks.jsonl)
     STUDYBOT_LLM       answering model                 (default claude-haiku-5-5)
+    STUDYBOT_PROVIDER  anthropic (default) or openai (Gemini, Groq, Ollama; needs
+                       STUDYBOT_LLM_BASE_URL)
     STUDYBOT_API_KEY   if set, requests need the header  X-API-Key: <value>
     STUDYBOT_RATE      max /ask calls per minute and client IP   (default 20)
 
@@ -118,11 +120,10 @@ def load_pipeline() -> tuple[PipelineLike, list[Chunk]]:
     """The real pipeline: dense search + reranker + Claude. Slow; called once at start-up."""
     from studybot.answer import (
         ANSWER_TOOL,
-        DEFAULT_MODEL,
         TOP_K,
-        AnthropicLLM,
         Pipeline,
         build_retriever,
+        make_llm,
     )
     from studybot.ingest import load_chunks
 
@@ -138,7 +139,7 @@ def load_pipeline() -> tuple[PipelineLike, list[Chunk]]:
         translations=os.environ.get("STUDYBOT_TRANSLATIONS", "data/cache/query_translations.json"),
         no_translate=False,
     )
-    llm = AnthropicLLM(os.environ.get("STUDYBOT_LLM", DEFAULT_MODEL), tool=ANSWER_TOOL)
+    llm = make_llm(tool=ANSWER_TOOL)
     return Pipeline(build_retriever(chunks, settings), chunks, llm, TOP_K), chunks
 
 

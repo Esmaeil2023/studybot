@@ -23,7 +23,8 @@ IMAGE="${REGION}-docker.pkg.dev/${PROJECT}/${REPO}/studybot:$(date +%Y%m%d-%H%M)
 command -v gcloud >/dev/null || { echo "gcloud is not installed: brew install --cask google-cloud-sdk"; exit 1; }
 [ -f data/processed/chunks.jsonl ] || { echo "data/processed/chunks.jsonl is missing: run make chunks"; exit 1; }
 [ -f Dockerfile ] || { echo "run this from the project folder"; exit 1; }
-KEY="$(grep -E '^(LLM_API_KEY|ANTHROPIC_API_KEY)=' .env 2>/dev/null | head -1 | cut -d= -f2- | tr -d "\"' " || true)"
+if grep -qE '^STUDYBOT_PROVIDER=openai' .env 2>/dev/null; then KEYVAR='STUDYBOT_LLM_API_KEY'; else KEYVAR='(LLM_API_KEY|ANTHROPIC_API_KEY)'; fi
+KEY="$(grep -E "^${KEYVAR}=" .env 2>/dev/null | head -1 | cut -d= -f2- | tr -d "\"' " || true)"
 [ -n "$KEY" ] || { echo ".env has no LLM_API_KEY=..."; exit 1; }
 
 echo "Project: ${PROJECT}   Region: ${REGION}"
@@ -54,12 +55,20 @@ gcloud secrets add-iam-policy-binding "$SECRET" \
   --member="serviceAccount:${NUMBER}-compute@developer.gserviceaccount.com" \
   --role="roles/secretmanager.secretAccessor" >/dev/null
 
+PROVIDER_VARS=""
+if [ "$KEYVAR" = "STUDYBOT_LLM_API_KEY" ]; then
+  for v in STUDYBOT_PROVIDER STUDYBOT_LLM_BASE_URL STUDYBOT_LLM; do
+    val="$(grep -E "^${v}=" .env | head -1 | cut -d= -f2- | tr -d "\"' ")"
+    PROVIDER_VARS="${PROVIDER_VARS},${v}=${val}"
+  done
+fi
+
 # --max-instances 1 and --concurrency 1 bound what a stranger can spend; STUDYBOT_RATE is the
 # per-visitor limit per minute.
 gcloud run deploy "$SERVICE" --image "$IMAGE" --region "$REGION" \
   --memory 4Gi --cpu 2 --cpu-boost --concurrency 1 --max-instances 1 --timeout 120 \
   --set-secrets "LLM_API_KEY=${SECRET}:latest" \
-  --set-env-vars "STUDYBOT_RATE=10" \
+  --set-env-vars "STUDYBOT_RATE=10${PROVIDER_VARS}" \
   --allow-unauthenticated
 
 echo
