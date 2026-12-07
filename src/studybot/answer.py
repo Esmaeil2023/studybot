@@ -187,7 +187,7 @@ class OpenAICompatLLM:
 
     def complete(self, system: str, user: str) -> str:
         headers = {"Authorization": f"Bearer {self.key}"} if self.key else {}
-        for attempt in range(6):  # free tiers rate-limit: wait and retry on 429 / 503 / timeout
+        for attempt in range(12):  # free tiers rate-limit: wait and retry on 429 / 503 / timeout
             try:
                 reply = self._client.post(
                     f"{self.base_url}/chat/completions",
@@ -195,13 +195,13 @@ class OpenAICompatLLM:
                     headers=headers,
                 )
             except self._timeout_error:
-                if attempt == 5:
+                if attempt == 11:
                     raise
                 time.sleep(2)
                 continue
-            if reply.status_code not in (429, 503) or attempt == 5:
+            if reply.status_code not in (429, 503) or attempt == 11:
                 break
-            time.sleep(min(10 * 2**attempt, 60))
+            time.sleep(min(10 * 2**attempt, 90))
         reply.raise_for_status()
         message = reply.json()["choices"][0]["message"]
         for call in message.get("tool_calls") or []:
