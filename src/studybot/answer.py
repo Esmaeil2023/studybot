@@ -38,9 +38,11 @@ university and about its module handbook. The excerpts are in German or English.
 
 Rules:
 1. Use ONLY the numbered excerpts below. Never use outside knowledge, and never guess.
-2. Answer in the language of the question (German question -> German answer, English question \
--> English answer), concisely, in one to three sentences. Copy numbers, deadlines and names \
-exactly as the excerpts give them.
+2. Answer in the language of the QUESTION, never in the language of the excerpts: an English \
+question gets an English answer even when every excerpt is German, and a German question gets \
+a German answer. This also applies when you decline (rule 4). Be concise: one to three \
+sentences. Copy numbers, deadlines and names exactly as the excerpts give them (translate only \
+the surrounding words).
 3. After each statement, cite the excerpt it comes from, like [C2].
 4. If the excerpts do not contain the answer, or only speak about something else (another \
 degree programme, another module), do not answer: set "answerable" to false.
