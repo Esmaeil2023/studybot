@@ -20,7 +20,7 @@ RUN pip install torch --index-url https://download.pytorch.org/whl/cpu
 
 COPY pyproject.toml README.md LICENSE ./
 COPY src ./src
-RUN pip install ".[dense,llm,api]"
+RUN pip install ".[dense,llm,openai,api]"
 
 # Download the models now, so start-up does not depend on the network.
 RUN python -c "from sentence_transformers import CrossEncoder, SentenceTransformer; \
