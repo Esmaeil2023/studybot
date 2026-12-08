@@ -312,43 +312,37 @@ citation, and a refusal for an out-of-scope question. Notes:
   26 Jan 2027). The code and results in this repository do not depend on it.
 - The first visit after idle takes about a minute while the two models load.
 - One instance serves one request at a time; a second simultaneous request is turned away by
-  Cloud Run ("busy, try again"). Each answer uses a small amount of the author's prepaid model
-  budget, hence the per-visitor rate limit.
+  Cloud Run ("busy, try again"), and there is a per-visitor rate limit.
+- The live demo answers with Google Gemini (`gemini-3.5-flash-lite`, free tier), not Claude.
+  Questions are sent to Google, so the page asks visitors not to enter personal data.
 
-The image was built and pushed by Google Cloud Build, so it builds; `docker run` on a local
-machine is still untested.
+### Model providers
 
-One-time setup (Google account with the free trial, which needs a payment method for
-verification but is not charged unless you upgrade):
+The answering model is chosen in `.env` (`STUDYBOT_PROVIDER=anthropic`, the default, or
+`openai` for any OpenAI-compatible endpoint such as Gemini, Groq or a local Ollama). The
+correctness judge and the faithfulness check always use Claude, so the measuring stick does not
+change with the answering model.
 
-1. Install the CLI: `brew install --cask google-cloud-sdk`, then `gcloud auth login`.
-2. In the Google Cloud console create a project and enable billing for it.
-3. Create a budget alert: Billing → Budgets & alerts → Create budget, a small amount (for
-   example 5 EUR), alerts at 50%, 90% and 100%. (A budget only warns; it does not stop spending.)
-4. In the Anthropic console set a monthly spend limit for the API key.
+| Check (same retrieval, same questions) | Claude Haiku 5.5 | Gemini 3.5 Flash-Lite |
+|---|---|---|
+| Test: refused all 24 unanswerable questions | 24/24 | 24/24 |
+| Test: correct answers judged by Claude Sonnet | 56/60 = 0.93 | not measured |
+| Test: answered with a cited gold chunk | not recorded | 0.97 of answers |
+| Dev: unanswerable refused | 14/16 (v1.0), 15/16 (v1.1) | 14/16 and 15/16 (two runs), 16/16 after the prompt fix |
 
-Then, from the project folder:
+Notes, so the table is not over-read:
 
-```
-bash scripts/deploy_cloud_run.sh YOUR_PROJECT_ID
-```
+- Gemini was **not graded for correctness**: the judge needs paid Claude credit. Its row only
+  shows that it refuses, cites and returns valid JSON; it does not show that its answers are right.
+- With the original prompt Gemini often answered English questions in German (about 15 of 27
+  by a rough word count). Rule 2 of the prompt was made explicit and checked on the dev split
+  only; the test split was then run once with the final prompt, with no changes afterwards.
+- The first test attempt stopped at question 33 of 84 on a Google 503 outage and wrote nothing;
+  the numbers above come from the second, complete run.
+- Gemini is not fully deterministic even at temperature 0: two dev runs differed on one question.
+- The prompt change was not re-run with Claude, so the Claude row uses the earlier prompt.
 
-It enables the services, builds the image, stores the key from `.env` in Secret Manager (not in
-the image), deploys one instance (`--max-instances 1`, one request at a time, 10 requests per
-visitor per minute) and prints the URL. The first visit after idle takes about a minute while the
-models load. Take it offline with `gcloud run services delete studybot --region europe-west3`.
-
-A public demo lets strangers spend your model budget: that is what the spend limit, the single
-instance and the rate limit are for. If you set `STUDYBOT_API_KEY`, the demo page can no longer
-call the API.
-
-### Continuous integration
-
-`.github/workflows/ci.yml` runs on every push: lint (`ruff`), format check, and the tests on two
-Python versions. `tests/test_results_gate.py` is a quality gate on the committed results: it fails
-if the saved judged accuracy drops below 0.85, if any answer cites a chunk the model was not shown,
-or if the judge's stress test has a miss. It guards the published numbers; it does not re-run
-the models (that needs the PDFs, an API key and about an hour).
+Raw outputs: `results_gemini/`, `results_gemini_v12/` (dev) and `results_gemini_final/` (test).
 
 ## Known limitations
 

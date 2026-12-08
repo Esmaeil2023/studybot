@@ -160,6 +160,7 @@ class OpenAICompatLLM:
         self.max_tokens = max_tokens
         self.tool = tool
         self._timeout_error = httpx.TimeoutException
+        self.attempts = int(os.environ.get("STUDYBOT_LLM_ATTEMPTS", "12"))
         self._client = httpx.Client(timeout=120)
 
     def _payload(self, system: str, user: str) -> dict:
@@ -187,7 +188,8 @@ class OpenAICompatLLM:
 
     def complete(self, system: str, user: str) -> str:
         headers = {"Authorization": f"Bearer {self.key}"} if self.key else {}
-        for attempt in range(12):  # free tiers rate-limit: wait and retry on 429 / 503 / timeout
+        # free tiers rate-limit: wait and retry on 429 / 503 / timeout
+        for attempt in range(self.attempts):
             try:
                 reply = self._client.post(
                     f"{self.base_url}/chat/completions",
@@ -195,11 +197,11 @@ class OpenAICompatLLM:
                     headers=headers,
                 )
             except self._timeout_error:
-                if attempt == 11:
+                if attempt == self.attempts - 1:
                     raise
                 time.sleep(2)
                 continue
-            if reply.status_code not in (429, 503) or attempt == 11:
+            if reply.status_code not in (429, 503) or attempt == self.attempts - 1:
                 break
             time.sleep(min(10 * 2**attempt, 90))
         reply.raise_for_status()
