@@ -94,3 +94,17 @@ def test_timeout_is_retried_and_reasoning_effort_is_sent(monkeypatch):
 
     assert make(monkeypatch, handler).complete("s", "u") == "ok"
     assert len(calls) == 2 and calls[0]["reasoning_effort"] == "low"
+
+
+def test_attempts_can_be_limited(monkeypatch):
+    monkeypatch.setattr(ans.time, "sleep", lambda s: None)
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        return httpx.Response(503, json={})
+
+    llm = make(monkeypatch, handler, STUDYBOT_LLM_ATTEMPTS="3")
+    with pytest.raises(httpx.HTTPStatusError):
+        llm.complete("s", "u")
+    assert len(calls) == 3

@@ -139,6 +139,8 @@ def load_pipeline() -> tuple[PipelineLike, list[Chunk]]:
         translations=os.environ.get("STUDYBOT_TRANSLATIONS", "data/cache/query_translations.json"),
         no_translate=False,
     )
+    # A visitor's request must finish inside the Cloud Run timeout: do not retry for minutes.
+    os.environ.setdefault("STUDYBOT_LLM_ATTEMPTS", "3")
     llm = make_llm(tool=ANSWER_TOOL)
     return Pipeline(build_retriever(chunks, settings), chunks, llm, TOP_K), chunks
 
@@ -236,9 +238,11 @@ German or English. Answers cite the source or say the documents don't contain it
 placeholder="e.g. How long is the standard period of study?" aria-label="Question">
 <button id="b">Ask</button></form>
 <div class="ex" id="ex"></div><div id="out" aria-live="polite"></div>
-<footer>Unofficial student project, not legal advice. Based on StuFPO ISSS 2024, APO WIAI 2026 and
-the ISSS module handbook 2024. Which version applies to you depends on your enrolment and the
-transition rules: always check the original documents.</footer>
+<footer>Please do not enter personal data: questions are sent to a free-tier language model
+(Google Gemini), which may use them to improve its products. The demo may need up to a minute
+to wake up on the first visit. Unofficial student project, not legal advice. Based on StuFPO
+ISSS 2024, APO WIAI 2026 and the ISSS module handbook 2024. Which version applies to you
+depends on your enrolment and the transition rules: always check the original documents.</footer>
 </main><script>
 const ex=["How long is the standard period of study?",
 "Welche Englischnachweise werden verlangt?","What are the application deadlines?",
@@ -254,7 +258,9 @@ try{const r=await fetch("/ask",{method:"POST",headers:{"Content-Type":"applicati
 body:JSON.stringify({question:q.value})});const raw=await r.text();
 let d={};try{d=JSON.parse(raw)}catch(_){}
 if(!r.ok)throw new Error(d.detail||(r.status===429||/rate/i.test(raw)
-?"The demo is busy or you asked too fast. Wait a few seconds and try again.":"HTTP "+r.status));
+?"The demo is busy or you asked too fast. Wait a few seconds and try again."
+:[502,503,504].includes(r.status)?"The demo was asleep and is starting up (about a minute). "
++"Please try again in a minute.":"HTTP "+r.status));
 const c=el("div","card"+(d.answerable?"":" refuse"));
 c.append(el("div","",(d.answerable?"":"Not in the documents. ")+d.answer));
 for(const s of d.citations){const p=el("div","src");
@@ -263,6 +269,7 @@ p.append(el("b","",s.document+" · "+s.section+" "+s.section_title+", p. "+s.pag
 out.replaceChildren(c)}catch(e){out.replaceChildren(el("div","card","Error: "+e.message))}
 b.disabled=false}
 document.getElementById("f").onsubmit=e=>{e.preventDefault();ask()};
+fetch("/health").catch(()=>{});  // wakes a sleeping instance while the visitor reads
 </script></body></html>
 """
 
