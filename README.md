@@ -303,7 +303,11 @@ The image contains the text of the three public documents; do not push it to a p
 
 **https://studybot-624130036232.europe-west3.run.app**
 
-![StudyBot answering a question with a cited source](docs/demo.png)
+
+Short screen recording: one cited answer and one refusal
+
+https://github.com/user-attachments/assets/905bff8e-fa89-4346-bca3-62d941b6a029
+
 
 Deployed with `scripts/deploy_cloud_run.sh` and checked in a browser: a German answer with its
 citation, and a refusal for an out-of-scope question. Notes:
