@@ -65,6 +65,7 @@ class DocConfig:
     short_title: str
     version: str
     kind: str = "regulation"  # "regulation" or "handbook"
+    url: str = ""  # official download link, used by the weekly check (check_sources.py)
 
 
 @dataclass(frozen=True)

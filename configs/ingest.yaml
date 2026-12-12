@@ -13,6 +13,7 @@ documents:
     short_title: "StuFPO ISSS 2024"
     version: "2024-09-24, geändert 2025-03-31"
     kind: regulation
+    url: https://www.uni-bamberg.de/fileadmin/abt-studium/Pruefungs-Studienordnungen/WIAI/ISSS-MA/StuFPO_MA_ISSS_2024-1.pdf
 
   - doc_id: apo-wiai-2026
     file: data/raw/APO-BA-MA-WIAI-26.pdf
@@ -20,6 +21,7 @@ documents:
     short_title: "APO WIAI 2026"
     version: "2008-03-31, geändert 2026-08-05"
     kind: regulation
+    url: https://www.uni-bamberg.de/fileadmin/abt-studium/Pruefungs-Studienordnungen/APO/WIAI/APO-BA-MA-WIAI-26.pdf
 
   - doc_id: mhb-isss-2024
     file: data/raw/MHB_MA_ISSS_2024.pdf
@@ -27,3 +29,4 @@ documents:
     short_title: "MHB ISSS 2024"
     version: "Studienbeginn ab WS 2024/25"
     kind: handbook
+    url: https://www.uni-bamberg.de/fileadmin/abt-studium/Modulhandbuecher/WIAI/ISSS-MA/MHB_MA_ISSS_2024.pdf

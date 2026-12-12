@@ -340,7 +340,28 @@ after the response, so it adds no waiting time for the visitor. The code is in
 Limit: without any visitor id the service counts questions and ratings, not people. "Users" in
 the usage numbers is therefore not measured.
 
-### Model providers
+### Weekly source check
+
+The regulations change: the APO alone was amended in August 2026. A scheduled GitHub Actions
+job (`.github/workflows/weekly-sources.yml`, every Monday, or by hand under Actions → Run
+workflow) runs `python -m studybot.check_sources --download --full`:
+
+1. downloads the three PDFs from the official links in `configs/ingest.yaml`;
+2. compares their SHA-256 with `data/sources.lock.json`: a new version fails the job on purpose,
+   because a person has to read it and check the evaluation facts before the bot uses it;
+3. re-indexes them exactly like `make chunks`;
+4. checks data quality per document: same page count, no new empty pages, at most 0.5 % broken
+   characters (U+FFFD, unmapped glyphs, `(cid:NN)`), chunk count within 10 %, no new inspector
+   warnings;
+5. reruns the **dev** retrieval evaluation on the new chunks (BM25, and the live system: dense +
+   translation + reranker). hit@5 may fall by at most one question below the committed result in
+   `results/`. The test split is never touched; it stays locked.
+
+A red run opens a GitHub issue (or comments on the open one), and the report is in the job
+summary. The job does not redeploy by itself: after a change, run `make check-sources`
+locally, read the new PDF, fix `data/eval/` if facts moved, run
+`python -m studybot.check_sources --update-lock`, commit, and redeploy.
+
 
 The answering model is chosen in `.env` (`STUDYBOT_PROVIDER=anthropic`, the default, or
 `openai` for any OpenAI-compatible endpoint such as Gemini, Groq or a local Ollama). The
@@ -415,10 +436,13 @@ src/studybot/answer.py     cited answers with abstention
 src/studybot/judge.py      LLM judge, human-label check, stress test
 src/studybot/api.py        FastAPI service and demo page
 src/studybot/telemetry.py  Langfuse tracing, feedback log line
+src/studybot/check_sources.py  weekly check: PDF changes, data quality, retrieval regression
+data/sources.lock.json     SHA-256, pages and chunk counts of the accepted PDFs
 Dockerfile, .dockerignore  container image
 scripts/deploy_cloud_run.sh  build in Google's cloud and deploy to Cloud Run
 .gcloudignore              what `gcloud builds submit` uploads
 .github/workflows/ci.yml   lint, format, tests
+.github/workflows/weekly-sources.yml  the weekly source check
 tests/                     pytest, with a synthetic regulation PDF
 ```
 
