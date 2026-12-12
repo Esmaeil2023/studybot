@@ -108,3 +108,18 @@ def test_attempts_can_be_limited(monkeypatch):
     with pytest.raises(httpx.HTTPStatusError):
         llm.complete("s", "u")
     assert len(calls) == 3
+
+
+def test_token_usage_is_read_from_the_reply(monkeypatch):
+    def handler(request):
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": "{}"}}],
+                "usage": {"prompt_tokens": 812, "completion_tokens": 37},
+            },
+        )
+
+    llm = make(monkeypatch, handler)
+    llm.complete("s", "u")
+    assert llm.last_usage == {"input": 812, "output": 37}

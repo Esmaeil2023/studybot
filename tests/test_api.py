@@ -1,3 +1,4 @@
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -162,3 +163,86 @@ def test_load_pipeline_stops_with_a_clear_message_when_chunks_are_missing(monkey
     monkeypatch.setenv("STUDYBOT_CHUNKS", str(tmp_path / "nope.jsonl"))
     with pytest.raises(SystemExit, match="make chunks"):
         api.load_pipeline()
+
+
+# ---------------------------------------------------------------- question ids and feedback
+
+
+class RecordingTracer:
+    enabled = True
+
+    def __init__(self):
+        self.asks, self.votes, self.flushes = [], [], 0
+
+    def record_ask(self, question_id, question, result, model):
+        self.asks.append((question_id, question, result.answerable, model))
+
+    def record_feedback(self, question_id, positive, comment):
+        self.votes.append((question_id, positive, comment))
+
+    def flush(self):
+        self.flushes += 1
+
+
+def test_each_answer_gets_a_fresh_question_id_and_a_trace():
+    tracer = RecordingTracer()
+    c, _ = client(tracer=tracer)
+    ids = [c.post("/ask", json={"question": "Wie lange?"}).json()["question_id"] for _ in "ab"]
+    assert all(len(i) == 32 and int(i, 16) >= 0 for i in ids) and ids[0] != ids[1]
+    assert [a[0] for a in tracer.asks] == ids and tracer.asks[0][1] == "Wie lange?"
+    assert tracer.flushes == 2  # flushed after each response
+
+
+def test_failed_model_call_is_not_traced_as_an_answer():
+    tracer = RecordingTracer()
+    c, _ = client(tracer=tracer)
+    assert c.post("/ask", json={"question": "boom please"}).status_code == 502
+    assert tracer.asks == []
+
+
+def test_feedback_is_logged_and_sent_to_the_tracer(capsys):
+    tracer = RecordingTracer()
+    c, _ = client(tracer=tracer)
+    qid = "a" * 32
+    r = c.post(
+        "/feedback", json={"question_id": qid, "rating": "down", "comment": " wrong\n page "}
+    )
+    assert r.status_code == 204
+    assert tracer.votes == [(qid, False, "wrong page")]
+    line = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert line == {"event": "studybot_feedback", "question_id": qid, "rating": "down",
+                    "comment": "wrong page"}  # fmt: skip
+
+
+def test_feedback_without_comment():
+    tracer = RecordingTracer()
+    c, _ = client(tracer=tracer)
+    assert c.post("/feedback", json={"question_id": "b" * 32, "rating": "up"}).status_code == 204
+    assert tracer.votes == [("b" * 32, True, None)]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"question_id": "not-an-id", "rating": "up"},
+        {"question_id": "a" * 32, "rating": "meh"},
+        {"question_id": "a" * 32, "rating": "up", "comment": "x" * 501},
+        {"rating": "up"},
+    ],
+)
+def test_bad_feedback_is_rejected(body):
+    c, _ = client(tracer=RecordingTracer())
+    assert c.post("/feedback", json=body).status_code == 422
+
+
+def test_feedback_is_rate_limited_too():
+    c, _ = client(tracer=RecordingTracer(), rate_per_minute=1)
+    body = {"question_id": "c" * 32, "rating": "up"}
+    assert c.post("/feedback", json=body).status_code == 204
+    assert c.post("/feedback", json=body).status_code == 429
+
+
+def test_demo_page_has_feedback_buttons_and_privacy_note():
+    c, _ = client(tracer=RecordingTracer())
+    page = c.get("/").text
+    assert "/feedback" in page and "stored anonymously" in page
