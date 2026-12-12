@@ -1,0 +1,26 @@
+{
+  "documents": {
+    "stufpo-isss-2024": {
+      "sha256": "cfbb4b5806cd0444bd37b8211d547b6bbdd75992952c3653a7ae93d65c2567dd",
+      "pages": 18,
+      "empty_pages": 0,
+      "broken_share": 0.0,
+      "chunks": 22
+    },
+    "apo-wiai-2026": {
+      "sha256": "5d61a64dd31addb21cac9e23ac0ad665259593b0c63f36b32c4e96b916b5709e",
+      "pages": 26,
+      "empty_pages": 0,
+      "broken_share": 0.0,
+      "chunks": 38
+    },
+    "mhb-isss-2024": {
+      "sha256": "07089fc1a6e5917496b04424e932dc5ac0897699d6f8832cad23565e1fd53960",
+      "pages": 121,
+      "empty_pages": 1,
+      "broken_share": 0.0,
+      "chunks": 104
+    }
+  },
+  "warnings": 2
+}
