@@ -65,3 +65,9 @@ def _ignore_local_env(monkeypatch):
         "STUDYBOT_LLM_ATTEMPTS",
     ):
         monkeypatch.delenv(name, raising=False)
+
+
+@pytest.fixture(autouse=True)
+def no_github_step_summary(monkeypatch):
+    """Tests that run the weekly check must not write into the real CI job summary."""
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
