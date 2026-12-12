@@ -5,7 +5,10 @@
     GET  /          the demo page
     GET  /health    liveness: always 200 once the process is up
     POST /ask       {"question": "..."} -> answer, citations (document, section, pages), or a
-                    refusal ("answerable": false) when the documents do not contain the answer
+                    refusal ("answerable": false) when the documents do not contain the answer;
+                    also a question_id for feedback
+    POST /feedback  {"question_id": "...", "rating": "up" | "down", "comment": "..." (optional)}
+                    -> 204; stored anonymously (log line + Langfuse score, see telemetry.py)
 
 Settings come from environment variables, so the same image runs locally and in the cloud:
 
@@ -16,6 +19,7 @@ Settings come from environment variables, so the same image runs locally and in 
                        STUDYBOT_LLM_BASE_URL)
     STUDYBOT_API_KEY   if set, requests need the header  X-API-Key: <value>
     STUDYBOT_RATE      max /ask calls per minute and client IP   (default 20)
+    LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY   turn on tracing (see telemetry.py)
 
 The models are loaded once at start-up (about half a minute), then every request is one
 retrieval + one model call. Requests are handled one at a time: the rerank step is the slow part
@@ -33,11 +37,12 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Protocol
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from studybot.ingest import Chunk
+from studybot.telemetry import Tracer, feedback_record, make_tracer, new_question_id
 
 EXCERPT_CHARS = 280
 
@@ -72,6 +77,13 @@ class AskResponse(BaseModel):
     answerable: bool
     answer: str
     citations: list[Citation]
+    question_id: str
+
+
+class FeedbackRequest(BaseModel):
+    question_id: str = Field(pattern=r"^[0-9a-f]{32}$")
+    rating: str = Field(pattern=r"^(up|down)$")
+    comment: str | None = Field(default=None, max_length=500)
 
 
 class RateLimiter:
@@ -150,9 +162,11 @@ def create_app(
     chunks: list[Chunk] | None = None,
     api_key: str | None = None,
     rate_per_minute: int | None = None,
+    tracer: Tracer | None = None,
 ) -> FastAPI:
     """Build the app. Tests pass a fake pipeline; production loads the real one at start-up."""
     state: dict = {"pipeline": pipeline, "by_id": {c.chunk_id: c for c in chunks or []}}
+    tracer = tracer or make_tracer()
     key = api_key if api_key is not None else os.environ.get("STUDYBOT_API_KEY")
     limiter = RateLimiter(rate_per_minute or int(os.environ.get("STUDYBOT_RATE", "20")))
     lock = threading.Lock()
@@ -178,16 +192,20 @@ def create_app(
         return {"status": "ok", "ready": state["pipeline"] is not None}
 
     @app.post("/ask", response_model=AskResponse, dependencies=[Depends(guard)])
-    def ask(body: AskRequest) -> AskResponse:
+    def ask(body: AskRequest, background: BackgroundTasks) -> AskResponse:
         if state["pipeline"] is None:
             raise HTTPException(status_code=503, detail="still starting up")
+        question, question_id = body.question.strip(), new_question_id()
         with lock:
             try:
-                result = state["pipeline"].answer(body.question.strip())
+                result = state["pipeline"].answer(question)
             except Exception as error:  # the model API can fail (network, quota, overload)
                 raise HTTPException(
                     status_code=502, detail=f"model call failed: {error}"
                 ) from error
+        model = getattr(getattr(state["pipeline"], "llm", None), "name", "unknown")
+        tracer.record_ask(question_id, question, result, model)
+        background.add_task(tracer.flush)  # runs after the response is sent
         if result.error:
             raise HTTPException(status_code=502, detail="the model's reply was unreadable, retry")
         cited = [state["by_id"][cid] for cid in result.citations if cid in state["by_id"]]
@@ -195,7 +213,18 @@ def create_app(
             answerable=result.answerable,
             answer=result.text,
             citations=[citation_of(c) for c in cited],
+            question_id=question_id,
         )
+
+    @app.post("/feedback", status_code=204, dependencies=[Depends(guard)])
+    def feedback(body: FeedbackRequest, background: BackgroundTasks) -> Response:
+        comment = " ".join((body.comment or "").split()) or None
+        positive = body.rating == "up"
+        # One JSON line on stdout: Cloud Run turns it into a structured log entry.
+        print(feedback_record(body.question_id, positive, comment), flush=True)
+        tracer.record_feedback(body.question_id, positive, comment)
+        background.add_task(tracer.flush)
+        return Response(status_code=204)
 
     @app.get("/", response_class=HTMLResponse, include_in_schema=False)
     def home() -> str:
@@ -229,6 +258,10 @@ margin-top:16px}
 .src{font-size:.88rem;color:var(--muted);margin-top:12px;border-top:1px solid var(--line);
 padding-top:10px}.src b{color:var(--fg)}
 .refuse{border-left:4px solid var(--accent)}
+.fb{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:.88rem;color:var(--muted)}
+.fb button{background:var(--card);color:var(--fg);border:1px solid var(--line);padding:4px 10px}
+.fb button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.fb input{padding:6px;font-size:.85rem}
 footer{margin-top:32px;color:var(--muted);font-size:.85rem}
 </style></head><body><main>
 <h1>StudyBot</h1>
@@ -239,10 +272,12 @@ placeholder="e.g. How long is the standard period of study?" aria-label="Questio
 <button id="b">Ask</button></form>
 <div class="ex" id="ex"></div><div id="out" aria-live="polite"></div>
 <footer>Please do not enter personal data: questions are sent to a free-tier language model
-(Google Gemini), which may use them to improve its products. The demo may need up to a minute
-to wake up on the first visit. Unofficial student project, not legal advice. Based on StuFPO
-ISSS 2024, APO WIAI 2026 and the ISSS module handbook 2024. Which version applies to you
-depends on your enrolment and the transition rules: always check the original documents.</footer>
+(Google Gemini), which may use them to improve its products. Questions, answers and ratings are
+stored anonymously to measure quality (no IP address, no cookies, no account). The demo may
+need up to a minute to wake up on the first visit. Unofficial student project, not legal
+advice. Based on StuFPO ISSS 2024, APO WIAI 2026 and the ISSS module handbook 2024. Which
+version applies to you depends on your enrolment and the transition rules: always check the
+original documents.</footer>
 </main><script>
 const ex=["How long is the standard period of study?",
 "Welche Englischnachweise werden verlangt?","What are the application deadlines?",
@@ -253,6 +288,19 @@ for(const t of ex){const e=document.createElement("button");e.type="button";e.te
 e.onclick=()=>{q.value=t;ask()};document.getElementById("ex").append(e)}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;
 if(text!==undefined)e.textContent=text;return e}
+function feedback(id){const box=el("div","fb");box.append(el("span","","Helpful?"));
+const send=(rating,comment)=>fetch("/feedback",{method:"POST",headers:{"Content-Type":
+"application/json"},body:JSON.stringify({question_id:id,rating,comment:comment||null})});
+const up=el("button","","👍"),down=el("button","","👎");
+up.type=down.type="button";up.setAttribute("aria-label","Helpful");
+down.setAttribute("aria-label","Not helpful");
+const pick=(b,rating)=>{up.setAttribute("aria-pressed",b===up);
+down.setAttribute("aria-pressed",b===down);send(rating);
+if(rating==="down"&&!box.querySelector("input")){const i=el("input");i.maxLength=500;
+i.placeholder="What was wrong? (optional)";const ok=el("button","","Send");ok.type="button";
+ok.onclick=()=>{send("down",i.value);box.replaceChildren(el("span","","Thanks!"))};
+box.append(i,ok)}else if(rating==="up")box.replaceChildren(el("span","","Thanks!"))};
+up.onclick=()=>pick(up,"up");down.onclick=()=>pick(down,"down");box.append(up,down);return box}
 async function ask(){b.disabled=true;out.replaceChildren(el("p","sub","Searching…"));
 try{const r=await fetch("/ask",{method:"POST",headers:{"Content-Type":"application/json"},
 body:JSON.stringify({question:q.value})});const raw=await r.text();
@@ -266,7 +314,8 @@ c.append(el("div","",(d.answerable?"":"Not in the documents. ")+d.answer));
 for(const s of d.citations){const p=el("div","src");
 p.append(el("b","",s.document+" · "+s.section+" "+s.section_title+", p. "+s.page_start
 +(s.page_end!==s.page_start?"–"+s.page_end:"")),el("div","",s.excerpt));c.append(p)}
-out.replaceChildren(c)}catch(e){out.replaceChildren(el("div","card","Error: "+e.message))}
+c.append(feedback(d.question_id));out.replaceChildren(c)}
+catch(e){out.replaceChildren(el("div","card","Error: "+e.message))}
 b.disabled=false}
 document.getElementById("f").onsubmit=e=>{e.preventDefault();ask()};
 fetch("/health").catch(()=>{});  // wakes a sleeping instance while the visitor reads

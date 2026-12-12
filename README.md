@@ -320,6 +320,26 @@ citation, and a refusal for an out-of-scope question. Notes:
 - The live demo answers with Google Gemini (`gemini-3.5-flash-lite`, free tier), not Claude.
   Questions are sent to Google, so the page asks visitors not to enter personal data.
 
+### Monitoring and feedback
+
+Every answer gets a random `question_id`. Below each answer the demo page shows 👍 / 👎; a
+thumbs-down also offers an optional comment box. `POST /feedback` stores the vote in two places:
+
+- **Cloud Logging:** one JSON line per vote (`"event": "studybot_feedback"`), kept even when
+  tracing is off.
+- **Langfuse** (free cloud plan, only when `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` are
+  set): every question is a trace with the retrieved chunk ids, the model, its input and output
+  tokens, and the seconds spent on retrieval and on the model call. The vote is a score
+  `user_feedback` (1 = up, 0 = down) on that trace; a changed vote replaces the old one.
+
+Nothing about the visitor is stored: no IP address, no cookie, no account. The page says so.
+Tracing never breaks an answer: Langfuse errors are logged and ignored, and the queue is sent
+after the response, so it adds no waiting time for the visitor. The code is in
+`src/studybot/telemetry.py`; `pip install -e ".[obs]"` installs the client.
+
+Limit: without any visitor id the service counts questions and ratings, not people. "Users" in
+the usage numbers is therefore not measured.
+
 ### Model providers
 
 The answering model is chosen in `.env` (`STUDYBOT_PROVIDER=anthropic`, the default, or
@@ -361,7 +381,8 @@ Raw outputs: `results_gemini/`, `results_gemini_v12/` (dev) and `results_gemini_
   removed, unless that word is `und`, `oder`, `bzw.`, `sowie`, `bis` or `noch`. In the English
   handbook the hyphen is kept ("third-party").
 - The service handles one request at a time and has no user accounts; it is a demo, not a
-  production system. The rate limit lives in memory, so it resets on restart.
+  production system. The rate limit lives in memory, so it resets on restart. Feedback is not
+  tied to a person, so one visitor can vote many times (within the rate limit).
 - Small evaluation set: 140 questions from 50 facts over three documents. One question moves a
   number by 1.7 to 2.5 points; the intervals are wide. Dev and test use the same documents, so
   the results say nothing about other universities' regulations.
@@ -393,6 +414,7 @@ src/studybot/translate.py  English query -> German, cached
 src/studybot/answer.py     cited answers with abstention
 src/studybot/judge.py      LLM judge, human-label check, stress test
 src/studybot/api.py        FastAPI service and demo page
+src/studybot/telemetry.py  Langfuse tracing, feedback log line
 Dockerfile, .dockerignore  container image
 scripts/deploy_cloud_run.sh  build in Google's cloud and deploy to Cloud Run
 .gcloudignore              what `gcloud builds submit` uploads

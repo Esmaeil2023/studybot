@@ -256,3 +256,22 @@ def test_tool_schema_requires_the_three_fields():
     assert set(ans.ANSWER_TOOL["input_schema"]["required"]) == {
         "answerable", "answer", "citations"
     }  # fmt: skip
+
+
+class CountingLLM(FakeLLM):
+    def complete(self, system, user):
+        self.last_usage = {"input": 100, "output": 10}
+        return super().complete(system, user)
+
+
+def test_pipeline_sums_tokens_over_the_retry_and_times_each_step():
+    llm = CountingLLM(["not json", reply()])  # first reply unreadable, retried once
+    result = Pipeline(lambda q, depth: ["reg:par1:0"], CHUNKS, llm, top_k=1).answer("Wie lange?")
+    assert result.error is None and result.usage == {"input": 200, "output": 20}
+    assert set(result.timings) == {"retrieve", "generate"}
+    assert all(t >= 0 for t in result.timings.values())
+
+
+def test_pipeline_works_with_a_model_that_reports_no_tokens():
+    result = Pipeline(lambda q, depth: ["reg:par1:0"], CHUNKS, FakeLLM([reply()]), 1).answer("x")
+    assert result.usage == {"input": 0, "output": 0}

@@ -80,6 +80,7 @@ _CITE_RE = re.compile(r"\bC(\d+)\b")
 
 class LLM(Protocol):
     name: str
+    last_usage: dict[str, int]  # tokens of the latest call: {"input": n, "output": n}
 
     def complete(self, system: str, user: str) -> str: ...
 
@@ -115,6 +116,7 @@ class AnthropicLLM:
         self.name = model
         self.max_tokens = max_tokens
         self.tool = tool
+        self.last_usage: dict[str, int] = {}
         self._client = anthropic.Anthropic(api_key=key)
 
     def complete(self, system: str, user: str) -> str:
@@ -131,6 +133,11 @@ class AnthropicLLM:
             messages=[{"role": "user", "content": user}],
             **options,
         )
+        usage = getattr(reply, "usage", None)
+        self.last_usage = {
+            "input": getattr(usage, "input_tokens", 0) or 0,
+            "output": getattr(usage, "output_tokens", 0) or 0,
+        }
         for block in reply.content:
             if block.type == "tool_use":
                 return json.dumps(block.input, ensure_ascii=False)
@@ -161,6 +168,7 @@ class OpenAICompatLLM:
         self.tool = tool
         self._timeout_error = httpx.TimeoutException
         self.attempts = int(os.environ.get("STUDYBOT_LLM_ATTEMPTS", "12"))
+        self.last_usage: dict[str, int] = {}
         self._client = httpx.Client(timeout=120)
 
     def _payload(self, system: str, user: str) -> dict:
@@ -205,7 +213,13 @@ class OpenAICompatLLM:
                 break
             time.sleep(min(10 * 2**attempt, 90))
         reply.raise_for_status()
-        message = reply.json()["choices"][0]["message"]
+        data = reply.json()
+        usage = data.get("usage") or {}
+        self.last_usage = {
+            "input": usage.get("prompt_tokens") or 0,
+            "output": usage.get("completion_tokens") or 0,
+        }
+        message = data["choices"][0]["message"]
         for call in message.get("tool_calls") or []:
             return call["function"]["arguments"]  # already a JSON string
         return message.get("content") or ""
@@ -251,6 +265,8 @@ class Answer:
     context_ids: list[str] = field(default_factory=list)  # what the model saw, best first
     error: str | None = None  # set when the reply could not be read
     raw: str = ""
+    usage: dict[str, int] = field(default_factory=dict)  # tokens, summed over retries
+    timings: dict[str, float] = field(default_factory=dict)  # seconds: retrieve, generate
 
 
 def parse_reply(
@@ -290,15 +306,26 @@ class Pipeline:
         self._by_id = {c.chunk_id: c for c in chunks}
 
     def answer(self, question: str) -> Answer:
+        started = time.perf_counter()
         context_ids = self.retrieve(question, self.top_k)[: self.top_k]
+        retrieved = time.perf_counter()
         context = [self._by_id[cid] for cid in context_ids]
         prompt = build_user_prompt(question, context)
+        usage = {"input": 0, "output": 0}
         for _attempt in range(2):  # one retry: replies are sometimes empty or cut off
             raw = self.llm.complete(SYSTEM_PROMPT, prompt)
+            for kind, tokens in (getattr(self.llm, "last_usage", None) or {}).items():
+                usage[kind] = usage.get(kind, 0) + tokens
             answerable, text, cited, invalid, error = parse_reply(raw, context_ids)
             if error is None:
                 break
-        return Answer(question, answerable, text, cited, invalid, list(context_ids), error, raw)
+        timings = {
+            "retrieve": round(retrieved - started, 3),
+            "generate": round(time.perf_counter() - retrieved, 3),
+        }
+        answer = Answer(question, answerable, text, cited, invalid, list(context_ids), error, raw)
+        answer.usage, answer.timings = usage, timings
+        return answer
 
 
 # ---------------------------------------------------------------- automatic checks

@@ -30,6 +30,9 @@ api = [
     "fastapi>=0.110",
     "uvicorn>=0.29",
 ]
+obs = [
+    "langfuse>=5,<6",  # tracing and feedback scores (optional; off without keys)
+]
 dev = [
     "pytest>=8",
     "ruff>=0.5",

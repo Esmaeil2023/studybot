@@ -63,12 +63,37 @@ if [ "$KEYVAR" = "STUDYBOT_LLM_API_KEY" ]; then
   done
 fi
 
+# Optional tracing: the Langfuse secret key goes to Secret Manager like the model key; the public
+# key and the address are not secret.
+TRACING_VARS=""
+TRACING_SECRETS=""
+LF_SECRET_VALUE="$(grep -E '^LANGFUSE_SECRET_KEY=' .env 2>/dev/null | head -1 | cut -d= -f2- | tr -d "\"' " || true)"
+LF_PUBLIC="$(grep -E '^LANGFUSE_PUBLIC_KEY=' .env 2>/dev/null | head -1 | cut -d= -f2- | tr -d "\"' " || true)"
+LF_URL="$(grep -E '^LANGFUSE_BASE_URL=' .env 2>/dev/null | head -1 | cut -d= -f2- | tr -d "\"' " || true)"
+if [ -n "$LF_SECRET_VALUE" ] && [ -n "$LF_PUBLIC" ]; then
+  LF_SECRET="studybot-langfuse-secret"
+  if gcloud secrets describe "$LF_SECRET" >/dev/null 2>&1; then
+    printf %s "$LF_SECRET_VALUE" | gcloud secrets versions add "$LF_SECRET" --data-file=-
+  else
+    printf %s "$LF_SECRET_VALUE" | gcloud secrets create "$LF_SECRET" --replication-policy=automatic --data-file=-
+  fi
+  gcloud secrets add-iam-policy-binding "$LF_SECRET" \
+    --member="serviceAccount:${NUMBER}-compute@developer.gserviceaccount.com" \
+    --role="roles/secretmanager.secretAccessor" >/dev/null
+  TRACING_SECRETS=",LANGFUSE_SECRET_KEY=${LF_SECRET}:latest"
+  TRACING_VARS=",LANGFUSE_PUBLIC_KEY=${LF_PUBLIC},LANGFUSE_BASE_URL=${LF_URL:-https://cloud.langfuse.com}"
+  echo "Tracing: on (Langfuse)"
+else
+  echo "Tracing: off (no LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY in .env)"
+fi
+
 # --max-instances 1 and --concurrency 1 bound what a stranger can spend; STUDYBOT_RATE is the
 # per-visitor limit per minute.
 gcloud run deploy "$SERVICE" --image "$IMAGE" --region "$REGION" \
   --memory 4Gi --cpu 2 --cpu-boost --concurrency 1 --max-instances 1 --timeout 120 \
-  --set-secrets "LLM_API_KEY=${SECRET}:latest" \
-  --set-env-vars "STUDYBOT_RATE=10${PROVIDER_VARS}" \
+  --min-instances 0 \
+  --set-secrets "LLM_API_KEY=${SECRET}:latest${TRACING_SECRETS}" \
+  --set-env-vars "STUDYBOT_RATE=10${PROVIDER_VARS}${TRACING_VARS}" \
   --allow-unauthenticated
 
 echo
