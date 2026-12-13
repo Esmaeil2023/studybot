@@ -389,6 +389,35 @@ Notes, so the table is not over-read:
 
 Raw outputs: `results_gemini/`, `results_gemini_v12/` (dev) and `results_gemini_final/` (test).
 
+### Local models (Ollama, dev split only)
+
+The same 56 dev questions, the same retrieval (hybrid + reranker + translation, k = 5), answered by
+two local models on a MacBook Air (16 GB) through Ollama. Costs nothing and no data leaves the
+machine. Set with `STUDYBOT_PROVIDER=openai`, `STUDYBOT_LLM_BASE_URL=http://localhost:11434/v1`,
+`STUDYBOT_LLM_TOOLS=off` (no forced tool call, the model replies with the JSON in text),
+`STUDYBOT_LLM_REASONING=` (empty: Qwen has no thinking mode) and optionally
+`STUDYBOT_LLM_JSON=on` (asks the server for valid JSON).
+
+| Dev, 56 questions | Gemini 3.5 Flash-Lite | Qwen 2.5 7B | Qwen 2.5 14B, text JSON | Qwen 2.5 14B, forced JSON |
+|---|---|---|---|---|
+| Unanswerable refused (16) | 16/16 | 14/16 | 16/16 | 16/16 |
+| Answerable wrongly refused (40) | 0.03 | 0.05 | 0.48 | 0.08 |
+| Answered with a cited gold chunk | 0.92 | 0.92 | 0.81 | 0.89 |
+| Reply not valid JSON | 0.00 | 0.04 | 0.34 | 0.05 |
+| Median time per question (retrieve + answer) | not recorded | 12 s | 40 s | 42 s |
+
+- The first 14B run (third column) looked bad, but 19 of its 56 replies were correct prose without the
+  JSON wrapper, and the pipeline counts those as refusals. Asking the server for JSON
+  (`STUDYBOT_LLM_JSON=on`) fixed most of it. This was a second attempt on the dev split, chosen after
+  seeing the first result; both runs are kept (`results_ollama_14b/`, `results_ollama_14b_json/`).
+- For the 7B model forced JSON made no difference (`results_ollama_7b/`, `results_ollama_7b_json/`).
+- **Not graded for correctness** (the judge needs paid Claude credit): the table shows refusing,
+  citing and format, not whether the answers are right. 40 answerable and 16 unanswerable questions
+  are few: one question moves a rate by 2.5 to 6 points.
+- Times are wall-clock on one laptop where the reranker and the model share the CPU, so they only
+  show the order of magnitude. The 14B model is about three times slower than the 7B model.
+- Gemini's row is from the dev run `results_gemini_v12/`.
+
 ## Known limitations
 
 - The parser is tested on synthetic PDFs (regulation and handbook) and was checked by eye on the

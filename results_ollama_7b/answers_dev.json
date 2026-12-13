@@ -1,0 +1,1813 @@
+{
+ "llm": "qwen2.5:7b",
+ "k": 5,
+ "translate": true,
+ "metrics": {
+  "n_answerable": 40,
+  "n_unanswerable": 16,
+  "correct_abstention": 0.875,
+  "false_abstention": 0.05,
+  "gold_in_context": 0.95,
+  "cites_gold": 0.9210526315789473,
+  "answers_without_citation": 0.0,
+  "invalid_citation_rate": 0.0,
+  "unreadable_replies": 0.03571428571428571
+ },
+ "answers": [
+  {
+   "qid": "f01-de",
+   "lang": "de",
+   "gold_answerable": true,
+   "gold_answer": "Vier Fachsemester.",
+   "gold_chunk_ids": [
+    "stufpo-isss-2024:par30:0"
+   ],
+   "question": "Wie viele Fachsemester beträgt die Regelstudienzeit im Masterstudiengang International Software Systems Science?",
+   "answerable": true,
+   "text": "Die Regelstudienzeit beträgt vier Fachsemester.",
+   "citations": [
+    "stufpo-isss-2024:par30:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "stufpo-isss-2024:par33:0",
+    "stufpo-isss-2024:par37:0",
+    "stufpo-isss-2024:par30:0",
+    "mhb-isss-2024:modulisosysc-sem-m:0",
+    "stufpo-isss-2024:par29:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Die Regelstudienzeit beträgt vier Fachsemester.\", \"citations\": [\"C3\"]}",
+   "usage": {
+    "input": 2479,
+    "output": 31
+   },
+   "timings": {
+    "retrieve": 3.058,
+    "generate": 4.829
+   }
+  },
+  {
+   "qid": "f01-en",
+   "lang": "en",
+   "gold_answerable": true,
+   "gold_answer": "Four semesters.",
+   "gold_chunk_ids": [
+    "stufpo-isss-2024:par30:0"
+   ],
+   "question": "How many semesters is the standard period of study in the International Software Systems Science master's programme?",
+   "answerable": true,
+   "text": "vier Fachsemester",
+   "citations": [
+    "stufpo-isss-2024:par30:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "stufpo-isss-2024:par33:0",
+    "mhb-isss-2024:modulisosysc-sem-m:0",
+    "mhb-isss-2024:modulisosysc-proj-m:0",
+    "mhb-isss-2024:modulsss-thesis-m:0",
+    "stufpo-isss-2024:par30:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"vier Fachsemester\", \"citations\": [\"C5\"]}",
+   "usage": {
+    "input": 2450,
+    "output": 23
+   },
+   "timings": {
+    "retrieve": 2.779,
+    "generate": 1.359
+   }
+  },
+  {
+   "qid": "f03-de",
+   "lang": "de",
+   "gold_answerable": true,
+   "gold_answer": "Die Gesamtnote 2,7 oder besser.",
+   "gold_chunk_ids": [
+    "stufpo-isss-2024:par33:0"
+   ],
+   "question": "Welche Gesamtnote braucht man im Bachelorabschluss im gleichen Studienfach, um direkt zum Master ISSS zugelassen zu werden?",
+   "answerable": true,
+   "text": "Die Gesamtnote muss 2,7 oder besser betragen.",
+   "citations": [
+    "stufpo-isss-2024:par33:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "stufpo-isss-2024:par33:0",
+    "stufpo-isss-2024:par29:0",
+    "stufpo-isss-2024:par33:1",
+    "stufpo-isss-2024:par40:0",
+    "stufpo-isss-2024:par35:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Die Gesamtnote muss 2,7 oder besser betragen.\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 2695,
+    "output": 34
+   },
+   "timings": {
+    "retrieve": 2.425,
+    "generate": 1.815
+   }
+  },
+  {
+   "qid": "f03-en",
+   "lang": "en",
+   "gold_answerable": true,
+   "gold_answer": "An overall grade of 2.7 or better.",
+   "gold_chunk_ids": [
+    "stufpo-isss-2024:par33:0"
+   ],
+   "question": "What overall grade does a bachelor's degree in the same subject need for direct admission to the ISSS master's programme?",
+   "answerable": true,
+   "text": "Der Gesamtnote 2,7 oder besser.",
+   "citations": [
+    "stufpo-isss-2024:par33:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "stufpo-isss-2024:par33:0",
+    "stufpo-isss-2024:par29:0",
+    "mhb-isss-2024:modulsss-thesis-m:0",
+    "stufpo-isss-2024:par40:0",
+    "mhb-isss-2024:modulisosysc-sem-m:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Der Gesamtnote 2,7 oder besser.\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 2763,
+    "output": 31
+   },
+   "timings": {
+    "retrieve": 2.862,
+    "generate": 1.525
+   }
+  },
+  {
+   "qid": "f04-de",
+   "lang": "de",
+   "gold_answerable": true,
+   "gold_answer": "Mindestens IELTS 6.5 oder TOEFL 90 iBT oder ein gleichwertiger Nachweis.",
+   "gold_chunk_ids": [
+    "stufpo-isss-2024:par33:0"
+   ],
+   "question": "Welche Englischnachweise werden für den Master ISSS verlangt?",
+   "answerable": true,
+   "text": "Für Bewerberinnen und Bewerber, die ihr qualifizierendes Studium nicht in einem Unterzeichnerstaat der Lissabon-Konvention abgeschlossen haben und deren Gesamtnote schlechter als 1,5 ist, wird ein Nachweis des Graduate Record Examination (GRE) General Test oder eines Graduate Aptitude Test in Engineering (GATE) verlangt. Die Leistung im GRE muss dabei mindestens 153 Punkte in Verbal Reasoning, 164 Punkte in Quantitative Reasoning, sowie Niveau 4,0 in Analytical Writing betragen, beim GATE mindestens 500 Punkte (GATE General Score).",
+   "citations": [
+    "stufpo-isss-2024:par33:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "stufpo-isss-2024:par33:0",
+    "stufpo-isss-2024:par33:1",
+    "stufpo-isss-2024:par39:0",
+    "stufpo-isss-2024:par37:0",
+    "mhb-isss-2024:modulisosysc-sem-m:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Für Bewerberinnen und Bewerber, die ihr qualifizierendes Studium nicht in einem Unterzeichnerstaat der Lissabon-Konvention abgeschlossen haben und deren Gesamtnote schlechter als 1,5 ist, wird ein Nachweis des Graduate Record Examination (GRE) General Test oder eines Graduate Aptitude Test in Engineering (GATE) verlangt. Die Leistung im GRE muss dabei mindestens 153 Punkte in Verbal Reasoning, 164 Punkte in Quantitative Reasoning, sowie Niveau 4,0 in Analytical Writing betragen, beim GATE mindestens 500 Punkte (GATE General Score).\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 3221,
+    "output": 170
+   },
+   "timings": {
+    "retrieve": 2.684,
+    "generate": 6.89
+   }
+  },
+  {
+   "qid": "f04-en",
+   "lang": "en",
+   "gold_answerable": true,
+   "gold_answer": "At least IELTS 6.5 or TOEFL 90 iBT, or an equivalent proof.",
+   "gold_chunk_ids": [
+    "stufpo-isss-2024:par33:0"
+   ],
+   "question": "Which English language certificates are required for the ISSS master's programme?",
+   "answerable": true,
+   "text": "The required English language certificates are IELTS 6.5 or TOEFL 90 iBT or equivalent.",
+   "citations": [
+    "stufpo-isss-2024:par33:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "stufpo-isss-2024:par33:0",
+    "mhb-isss-2024:allgemeines:2",
+    "mhb-isss-2024:anhang:4",
+    "stufpo-isss-2024:par38:0",
+    "mhb-isss-2024:modulisosysc-sem-m:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"The required English language certificates are IELTS 6.5 or TOEFL 90 iBT or equivalent.\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 2419,
+    "output": 44
+   },
+   "timings": {
+    "retrieve": 2.835,
+    "generate": 5.289
+   }
+  },
+  {
+   "qid": "f05-de",
+   "lang": "de",
+   "gold_answerable": true,
+   "gold_answer": "Zum Wintersemester bis zum 15. Juli, zum Sommersemester bis zum 15. Januar.",
+   "gold_chunk_ids": [
+    "stufpo-isss-2024:par33:1"
+   ],
+   "question": "Bis wann muss man sich für den Master ISSS zum Wintersemester und zum Sommersemester bewerben?",
+   "answerable": true,
+   "text": "Die Bewerbungsfrist für die Aufnahme des Studiums im Wintersemester endet am 15. Juli des jeweiligen Jahres. Für die Aufnahme des Studiums im Sommersemester endet die Bewerbungsfrist am 15. Januar des jeweiligen Jahres.",
+   "citations": [
+    "stufpo-isss-2024:par33:1",
+    "stufpo-isss-2024:par33:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "stufpo-isss-2024:par33:1",
+    "stufpo-isss-2024:par41:0",
+    "mhb-isss-2024:allgemeines:0",
+    "stufpo-isss-2024:par33:0",
+    "stufpo-isss-2024:par37:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Die Bewerbungsfrist für die Aufnahme des Studiums im Wintersemester endet am 15. Juli des jeweiligen Jahres. Für die Aufnahme des Studiums im Sommersemester endet die Bewerbungsfrist am 15. Januar des jeweiligen Jahres.\", \"citations\": [\"C1\", \"C4\"]}",
+   "usage": {
+    "input": 3004,
+    "output": 86
+   },
+   "timings": {
+    "retrieve": 2.684,
+    "generate": 9.622
+   }
+  },
+  {
+   "qid": "f05-en",
+   "lang": "en",
+   "gold_answerable": true,
+   "gold_answer": "15 July for the winter semester and 15 January for the summer semester.",
+   "gold_chunk_ids": [
+    "stufpo-isss-2024:par33:1"
+   ],
+   "question": "What are the application deadlines for the ISSS master's programme for the winter and the summer semester?",
+   "answerable": true,
+   "text": "The application deadline for the winter semester is 15. Juli des jeweiligen Jahres, and for the summer semester it is 15. Januar des jeweiligen Jahres.",
+   "citations": [
+    "stufpo-isss-2024:par33:1"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "stufpo-isss-2024:par33:1",
+    "stufpo-isss-2024:par41:0",
+    "mhb-isss-2024:allgemeines:0",
+    "mhb-isss-2024:anhang:0",
+    "mhb-isss-2024:modulisosysc-proj-m:1"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"The application deadline for the winter semester is 15. Juli des jeweiligen Jahres, and for the summer semester it is 15. Januar des jeweiligen Jahres.\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 2220,
+    "output": 57
+   },
+   "timings": {
+    "retrieve": 2.368,
+    "generate": 3.772
+   }
+  },
+  {
+   "qid": "f09-de",
+   "lang": "de",
+   "gold_answerable": true,
+   "gold_answer": "67 % schriftliche Arbeit und 33 % Kolloquium.",
+   "gold_chunk_ids": [
+    "stufpo-isss-2024:par35:0"
+   ],
+   "question": "Wie setzt sich die Note der Masterarbeit im Master ISSS zusammen?",
+   "answerable": true,
+   "text": "Die Note der Masterarbeit setzt sich zu 67 % aus der Bewertung der schriftlichen Arbeit und zu 33 % aus der Bewertung des Kolloquiums zusammen.",
+   "citations": [
+    "stufpo-isss-2024:par35:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "stufpo-isss-2024:par35:0",
+    "stufpo-isss-2024:par33:0",
+    "stufpo-isss-2024:anhang1:0",
+    "stufpo-isss-2024:anhang2:0",
+    "stufpo-isss-2024:par34:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Die Note der Masterarbeit setzt sich zu 67 % aus der Bewertung der schriftlichen Arbeit und zu 33 % aus der Bewertung des Kolloquiums zusammen.\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 2226,
+    "output": 59
+   },
+   "timings": {
+    "retrieve": 2.407,
+    "generate": 6.642
+   }
+  },
+  {
+   "qid": "f09-en",
+   "lang": "en",
+   "gold_answerable": true,
+   "gold_answer": "67% the written thesis and 33% the colloquium.",
+   "gold_chunk_ids": [
+    "stufpo-isss-2024:par35:0"
+   ],
+   "question": "How is the grade of the master's thesis in the ISSS programme composed?",
+   "answerable": true,
+   "text": "The grade for the master's thesis module is composed as follows: 67% from the written work and 33% from the oral presentation (colloquium).",
+   "citations": [
+    "mhb-isss-2024:modulsss-thesis-m:0",
+    "mhb-isss-2024:modulsss-thesis-m:1"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "mhb-isss-2024:modulsss-thesis-m:0",
+    "mhb-isss-2024:modulsss-thesis-m:1",
+    "stufpo-isss-2024:anhang1:0",
+    "stufpo-isss-2024:par40:0",
+    "mhb-isss-2024:allgemeines:2"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"The grade for the master's thesis module is composed as follows: 67% from the written work and 33% from the oral presentation (colloquium).\", \"citations\": [\"C1\", \"C2\"]}",
+   "usage": {
+    "input": 2495,
+    "output": 60
+   },
+   "timings": {
+    "retrieve": 2.708,
+    "generate": 7.628
+   }
+  },
+  {
+   "qid": "f10-de",
+   "lang": "de",
+   "gold_answerable": true,
+   "gold_answer": "Mindestens 60 ECTS-Punkte.",
+   "gold_chunk_ids": [
+    "stufpo-isss-2024:par35:0"
+   ],
+   "question": "Wie viele ECTS-Punkte muss man schon haben, um zur Masterarbeit im Master ISSS zugelassen zu werden?",
+   "answerable": true,
+   "text": "Mindestens 60 ECTS-Punkte müssen erfolgreich absolviert sein, um zur Masterarbeit im Masterstudiengang International Software Systems Science zugelassen zu werden.",
+   "citations": [
+    "stufpo-isss-2024:par35:0",
+    "stufpo-isss-2024:anhang1:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "stufpo-isss-2024:par33:0",
+    "stufpo-isss-2024:par35:0",
+    "stufpo-isss-2024:anhang1:0",
+    "stufpo-isss-2024:par29:0",
+    "stufpo-isss-2024:anhang2:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Mindestens 60 ECTS-Punkte müssen erfolgreich absolviert sein, um zur Masterarbeit im Masterstudiengang International Software Systems Science zugelassen zu werden.\", \"citations\": [\"C2\", \"C3\"]}",
+   "usage": {
+    "input": 2191,
+    "output": 61
+   },
+   "timings": {
+    "retrieve": 2.778,
+    "generate": 5.527
+   }
+  },
+  {
+   "qid": "f10-en",
+   "lang": "en",
+   "gold_answerable": true,
+   "gold_answer": "At least 60 ECTS credits.",
+   "gold_chunk_ids": [
+    "stufpo-isss-2024:par35:0"
+   ],
+   "question": "How many ECTS credits do you need before you are admitted to the master's thesis in ISSS?",
+   "answerable": true,
+   "text": "You need at least 60 ECTS credit points to be admitted to the master's thesis in ISSS.",
+   "citations": [
+    "mhb-isss-2024:modulsss-thesis-m:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "mhb-isss-2024:modulsss-thesis-m:0",
+    "stufpo-isss-2024:par33:0",
+    "stufpo-isss-2024:anhang1:0",
+    "mhb-isss-2024:allgemeines:2",
+    "stufpo-isss-2024:par35:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"You need at least 60 ECTS credit points to be admitted to the master's thesis in ISSS.\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 2691,
+    "output": 42
+   },
+   "timings": {
+    "retrieve": 2.903,
+    "generate": 6.595
+   }
+  },
+  {
+   "qid": "f17-de",
+   "lang": "de",
+   "gold_answerable": true,
+   "gold_answer": "S1: Distributed and Mobile Systems, S2: Software Analysis and Verification, S3: Service-oriented Architectures, S4: Communication Systems and Protocols.",
+   "gold_chunk_ids": [
+    "stufpo-isss-2024:anhang3:0"
+   ],
+   "question": "Welche vier Studienschwerpunkte kann man im Master ISSS wählen?",
+   "answerable": true,
+   "text": "Im Masterstudiengang International Software Systems Science können aus den folgenden vier Studienschwerpunkten gewählt werden: S1: Distributed and Mobile Systems, S2: Software Analysis and Verification, S3: Service-oriented Architectures, S4: Communication Systems and Protocols.",
+   "citations": [
+    "stufpo-isss-2024:anhang3:0",
+    "stufpo-isss-2024:par39:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "stufpo-isss-2024:anhang3:0",
+    "stufpo-isss-2024:par36:0",
+    "stufpo-isss-2024:par40:0",
+    "stufpo-isss-2024:anhang3:1",
+    "stufpo-isss-2024:par39:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Im Masterstudiengang International Software Systems Science können aus den folgenden vier Studienschwerpunkten gewählt werden: S1: Distributed and Mobile Systems, S2: Software Analysis and Verification, S3: Service-oriented Architectures, S4: Communication Systems and Protocols.\", \"citations\": [\"C1\", \"C5\"]}",
+   "usage": {
+    "input": 2650,
+    "output": 82
+   },
+   "timings": {
+    "retrieve": 2.73,
+    "generate": 9.156
+   }
+  },
+  {
+   "qid": "f17-en",
+   "lang": "en",
+   "gold_answerable": true,
+   "gold_answer": "S1: Distributed and Mobile Systems, S2: Software Analysis and Verification, S3: Service-oriented Architectures, S4: Communication Systems and Protocols.",
+   "gold_chunk_ids": [
+    "stufpo-isss-2024:anhang3:0"
+   ],
+   "question": "Which four study focus areas can you choose in the ISSS master's programme?",
+   "answerable": true,
+   "text": "In the ISSS master's programme, you can choose from the following four study focus areas: S1 Distributed and Mobile Systems, S2 Software Analysis and Verification, S3 Service-oriented Architectures, S4 Communication Systems and Protocols.",
+   "citations": [
+    "stufpo-isss-2024:anhang3:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "stufpo-isss-2024:anhang3:0",
+    "stufpo-isss-2024:par40:0",
+    "stufpo-isss-2024:anhang2:0",
+    "stufpo-isss-2024:par39:0",
+    "stufpo-isss-2024:par31:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"In the ISSS master's programme, you can choose from the following four study focus areas: S1 Distributed and Mobile Systems, S2 Software Analysis and Verification, S3 Service-oriented Architectures, S4 Communication Systems and Protocols.\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 2734,
+    "output": 67
+   },
+   "timings": {
+    "retrieve": 3.625,
+    "generate": 7.485
+   }
+  },
+  {
+   "qid": "f20-de",
+   "lang": "de",
+   "gold_answerable": true,
+   "gold_answer": "Ja, auf Antrag kann der Prüfungsausschuss ein Thema aus einem anderen Fach zulassen, sofern glaubhaft nachgewiesen wird, dass es inhaltlich der Software Systems Science entnommen ist.",
+   "gold_chunk_ids": [
+    "stufpo-isss-2024:par35:0"
+   ],
+   "question": "Kann die Masterarbeit im Master ISSS auch in einem anderen als dem vorgegebenen Fach geschrieben werden?",
+   "answerable": true,
+   "text": "Ja, auf Antrag der Prüfungskandidatin bzw. des Prüfungskandidaten kann vom Prüfungsausschuss auch ein Thema aus einem anderen Fach zugelassen werden, vorausgesetzt es hat einen Bezug zur Software Systems Science.",
+   "citations": [
+    "stufpo-isss-2024:par35:0",
+    "stufpo-isss-2024:anhang2:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "stufpo-isss-2024:par35:0",
+    "stufpo-isss-2024:anhang2:0",
+    "stufpo-isss-2024:par34:0",
+    "stufpo-isss-2024:par33:0",
+    "stufpo-isss-2024:par40:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Ja, auf Antrag der Prüfungskandidatin bzw. des Prüfungskandidaten kann vom Prüfungsausschuss auch ein Thema aus einem anderen Fach zugelassen werden, vorausgesetzt es hat einen Bezug zur Software Systems Science.\", \"citations\": [\"C1\", \"C2\"]}",
+   "usage": {
+    "input": 2532,
+    "output": 80
+   },
+   "timings": {
+    "retrieve": 2.944,
+    "generate": 8.01
+   }
+  },
+  {
+   "qid": "f20-en",
+   "lang": "en",
+   "gold_answerable": true,
+   "gold_answer": "Yes, on request the examination committee can approve a topic from another subject if it is credibly shown that the topic belongs to Software Systems Science.",
+   "gold_chunk_ids": [
+    "stufpo-isss-2024:par35:0"
+   ],
+   "question": "Can the ISSS master's thesis be written on a topic from a different subject than the listed ones?",
+   "answerable": true,
+   "text": "Ja, das Master-Arbeitsthema kann auch aus einem anderen Fach zugelassen werden, wenn es vom Prüfungsausschuss auf Antrag der Prüfungskandidatin oder des Prüfungskandidaten individuell genehmigt wird.",
+   "citations": [
+    "stufpo-isss-2024:anhang2:0",
+    "stufpo-isss-2024:par35:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "stufpo-isss-2024:anhang2:0",
+    "mhb-isss-2024:modulsss-thesis-m:0",
+    "stufpo-isss-2024:par35:0",
+    "stufpo-isss-2024:par40:0",
+    "stufpo-isss-2024:par31:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Ja, das Master-Arbeitsthema kann auch aus einem anderen Fach zugelassen werden, wenn es vom Prüfungsausschuss auf Antrag der Prüfungskandidatin oder des Prüfungskandidaten individuell genehmigt wird.\", \"citations\": [\"C1\", \"C3\"]}",
+   "usage": {
+    "input": 2253,
+    "output": 78
+   },
+   "timings": {
+    "retrieve": 3.554,
+    "generate": 8.162
+   }
+  },
+  {
+   "qid": "f21-de",
+   "lang": "de",
+   "gold_answerable": true,
+   "gold_answer": "Ca. 30 Arbeitsstunden.",
+   "gold_chunk_ids": [
+    "apo-wiai-2026:par2:0"
+   ],
+   "question": "Wie viele Arbeitsstunden entsprechen einem ECTS-Punkt an der Fakultät WIAI?",
+   "answerable": true,
+   "text": "Ein ECTS-Punkt entspricht einem Arbeitsaufwand von ca. 30 Arbeitsstunden.",
+   "citations": [
+    "apo-wiai-2026:par2:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "apo-wiai-2026:par2:0",
+    "stufpo-isss-2024:anhang1:2",
+    "apo-wiai-2026:par1:0",
+    "apo-wiai-2026:par6:0",
+    "apo-wiai-2026:par10:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Ein ECTS-Punkt entspricht einem Arbeitsaufwand von ca. 30 Arbeitsstunden.\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 3742,
+    "output": 41
+   },
+   "timings": {
+    "retrieve": 3.768,
+    "generate": 11.467
+   }
+  },
+  {
+   "qid": "f21-en",
+   "lang": "en",
+   "gold_answerable": true,
+   "gold_answer": "About 30 hours of work.",
+   "gold_chunk_ids": [
+    "apo-wiai-2026:par2:0"
+   ],
+   "question": "How many hours of work correspond to one ECTS credit at the WIAI faculty?",
+   "answerable": true,
+   "text": "30 Arbeitsstunden",
+   "citations": [
+    "apo-wiai-2026:par2:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "apo-wiai-2026:par2:0",
+    "stufpo-isss-2024:anhang1:2",
+    "apo-wiai-2026:par12:0",
+    "mhb-isss-2024:allgemeines:1",
+    "apo-wiai-2026:par21:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"30 Arbeitsstunden\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 2936,
+    "output": 25
+   },
+   "timings": {
+    "retrieve": 3.711,
+    "generate": 6.1
+   }
+  },
+  {
+   "qid": "f25-de",
+   "lang": "de",
+   "gold_answerable": true,
+   "gold_answer": "Höchstens die Hälfte der im Studiengang nachzuweisenden Kompetenzen.",
+   "gold_chunk_ids": [
+    "apo-wiai-2026:par6:0"
+   ],
+   "question": "Wie viele Kompetenzen dürfen höchstens durch außerhalb der Hochschule erworbene Kenntnisse ersetzt werden?",
+   "answerable": false,
+   "text": "{\"answer\": \"höchstens 115 ECTS-Punkte\"}",
+   "citations": [],
+   "invalid_citations": [],
+   "context_ids": [
+    "apo-wiai-2026:par6:0",
+    "stufpo-isss-2024:par37:0",
+    "apo-wiai-2026:par10:0",
+    "stufpo-isss-2024:anhang1:2",
+    "stufpo-isss-2024:par33:0"
+   ],
+   "error": "reply was not the requested JSON",
+   "raw": "{\"answer\": \"höchstens 115 ECTS-Punkte\"}",
+   "usage": {
+    "input": 8190,
+    "output": 40
+   },
+   "timings": {
+    "retrieve": 4.129,
+    "generate": 26.931
+   }
+  },
+  {
+   "qid": "f25-en",
+   "lang": "en",
+   "gold_answerable": true,
+   "gold_answer": "At most half of the competences to be proven in the programme.",
+   "gold_chunk_ids": [
+    "apo-wiai-2026:par6:0"
+   ],
+   "question": "How much of the required competences can at most be replaced by competences acquired outside higher education?",
+   "answerable": true,
+   "text": "Höchstens die Hälfte der im Studiengang nachzuweisenden Kompetenzen kann durch außerhochschulisch erworbene Kompetenzen ersetzt werden.",
+   "citations": [
+    "apo-wiai-2026:par6:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "apo-wiai-2026:par6:0",
+    "stufpo-isss-2024:par37:0",
+    "apo-wiai-2026:par10:0",
+    "mhb-isss-2024:allgemeines:2",
+    "mhb-isss-2024:modulisosysc-proj-m:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Höchstens die Hälfte der im Studiengang nachzuweisenden Kompetenzen kann durch außerhochschulisch erworbene Kompetenzen ersetzt werden.\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 3655,
+    "output": 63
+   },
+   "timings": {
+    "retrieve": 4.466,
+    "generate": 14.74
+   }
+  },
+  {
+   "qid": "f27-de",
+   "lang": "de",
+   "gold_answerable": true,
+   "gold_answer": "Mindestens 5 und höchstens 60 Minuten.",
+   "gold_chunk_ids": [
+    "apo-wiai-2026:par9:2"
+   ],
+   "question": "Wie lange dauert eine mündliche Prüfung nach der APO WIAI?",
+   "answerable": true,
+   "text": "Eine mündliche Prüfung dauert mindestens 5 und höchstens 60 Minuten.",
+   "citations": [
+    "apo-wiai-2026:par9:2"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "apo-wiai-2026:par9:2",
+    "apo-wiai-2026:par13:0",
+    "apo-wiai-2026:par9:1",
+    "apo-wiai-2026:par9:3",
+    "apo-wiai-2026:par2:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Eine mündliche Prüfung dauert mindestens 5 und höchstens 60 Minuten.\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 3373,
+    "output": 41
+   },
+   "timings": {
+    "retrieve": 3.102,
+    "generate": 11.323
+   }
+  },
+  {
+   "qid": "f27-en",
+   "lang": "en",
+   "gold_answerable": true,
+   "gold_answer": "At least 5 and at most 60 minutes.",
+   "gold_chunk_ids": [
+    "apo-wiai-2026:par9:2"
+   ],
+   "question": "How long does an oral exam last according to the APO WIAI?",
+   "answerable": true,
+   "text": "An oral exam lasts between 5 and 60 minutes.",
+   "citations": [
+    "apo-wiai-2026:par9:2"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "apo-wiai-2026:par9:2",
+    "mhb-isss-2024:modulds-convai-m:3",
+    "mhb-isss-2024:modulhci-us-b:1",
+    "mhb-isss-2024:modulhci-mci-m:1",
+    "apo-wiai-2026:par9:3"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"An oral exam lasts between 5 and 60 minutes.\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 2849,
+    "output": 32
+   },
+   "timings": {
+    "retrieve": 3.286,
+    "generate": 7.023
+   }
+  },
+  {
+   "qid": "f33-de",
+   "lang": "de",
+   "gold_answerable": true,
+   "gold_answer": "Einmal, mit einem neuen Thema; eine zweite Wiederholung ist ausgeschlossen.",
+   "gold_chunk_ids": [
+    "apo-wiai-2026:par18:0"
+   ],
+   "question": "Wie oft darf eine nicht bestandene Masterarbeit wiederholt werden?",
+   "answerable": true,
+   "text": "Eine nicht bestandene Masterarbeit kann nur einmal wiederholt werden.",
+   "citations": [
+    "apo-wiai-2026:par18:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "apo-wiai-2026:par11:0",
+    "apo-wiai-2026:par18:0",
+    "apo-wiai-2026:par20:0",
+    "apo-wiai-2026:par16:0",
+    "apo-wiai-2026:par17:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Eine nicht bestandene Masterarbeit kann nur einmal wiederholt werden.\", \"citations\": [\"C2\"]}",
+   "usage": {
+    "input": 2562,
+    "output": 34
+   },
+   "timings": {
+    "retrieve": 3.322,
+    "generate": 8.406
+   }
+  },
+  {
+   "qid": "f33-en",
+   "lang": "en",
+   "gold_answerable": true,
+   "gold_answer": "Once, with a new topic; a second repetition is not allowed.",
+   "gold_chunk_ids": [
+    "apo-wiai-2026:par18:0"
+   ],
+   "question": "How many times can a failed master's thesis be repeated?",
+   "answerable": true,
+   "text": "A failed master's thesis can be repeated once.",
+   "citations": [
+    "apo-wiai-2026:par18:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "apo-wiai-2026:par18:0",
+    "apo-wiai-2026:par11:0",
+    "mhb-isss-2024:modulsss-thesis-m:0",
+    "mhb-isss-2024:modulisosysc-sem-m:0",
+    "apo-wiai-2026:par20:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"A failed master's thesis can be repeated once.\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 2563,
+    "output": 29
+   },
+   "timings": {
+    "retrieve": 3.734,
+    "generate": 7.934
+   }
+  },
+  {
+   "qid": "f36-de",
+   "lang": "de",
+   "gold_answerable": true,
+   "gold_answer": "Fünf Jahre ab dem Datum des Prüfungszeugnisses.",
+   "gold_chunk_ids": [
+    "apo-wiai-2026:par25:0"
+   ],
+   "question": "Wie lange nach der Zeugnisausstellung kann der Prüfungsausschuss wegen Täuschung noch Noten berichtigen oder Prüfungen für nicht bestanden erklären?",
+   "answerable": true,
+   "text": "Fünf Jahre nach dem Datum des Prüfungszeugnisses.",
+   "citations": [
+    "apo-wiai-2026:par25:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "apo-wiai-2026:par25:0",
+    "apo-wiai-2026:par7:0",
+    "apo-wiai-2026:par20:0",
+    "apo-wiai-2026:par4:1",
+    "apo-wiai-2026:par8:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Fünf Jahre nach dem Datum des Prüfungszeugnisses.\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 2994,
+    "output": 35
+   },
+   "timings": {
+    "retrieve": 3.743,
+    "generate": 9.98
+   }
+  },
+  {
+   "qid": "f36-en",
+   "lang": "en",
+   "gold_answerable": true,
+   "gold_answer": "Five years from the date of the certificate.",
+   "gold_chunk_ids": [
+    "apo-wiai-2026:par25:0"
+   ],
+   "question": "For how long after the degree certificate was issued can the examination committee still correct grades or declare exams failed because of cheating?",
+   "answerable": true,
+   "text": "Fünf Jahre ab dem Datum des Prüfungszeugnisses.",
+   "citations": [
+    "apo-wiai-2026:par25:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "apo-wiai-2026:par25:0",
+    "apo-wiai-2026:par7:0",
+    "mhb-isss-2024:allgemeines:0",
+    "apo-wiai-2026:par8:0",
+    "apo-wiai-2026:par20:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Fünf Jahre ab dem Datum des Prüfungszeugnisses.\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 2752,
+    "output": 35
+   },
+   "timings": {
+    "retrieve": 3.913,
+    "generate": 6.344
+   }
+  },
+  {
+   "qid": "f37-de",
+   "lang": "de",
+   "gold_answerable": true,
+   "gold_answer": "Wenn die Kohorte der vier vorhergehenden Abschlusssemester mindestens 15 Absolventen umfasst.",
+   "gold_chunk_ids": [
+    "apo-wiai-2026:par21:1"
+   ],
+   "question": "Ab welcher Kohortengröße gibt das Diploma Supplement die prozentuale Notenverteilung an?",
+   "answerable": true,
+   "text": "Ab einer Kohortengröße von mindestens 15 Absolventen bzw. Absolventinnen.",
+   "citations": [
+    "apo-wiai-2026:par21:1"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "apo-wiai-2026:par21:1",
+    "apo-wiai-2026:par10:0",
+    "stufpo-isss-2024:par35:0",
+    "apo-wiai-2026:par9:4",
+    "apo-wiai-2026:par9:5"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Ab einer Kohortengröße von mindestens 15 Absolventen bzw. Absolventinnen.\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 3101,
+    "output": 44
+   },
+   "timings": {
+    "retrieve": 3.783,
+    "generate": 11.023
+   }
+  },
+  {
+   "qid": "f37-en",
+   "lang": "en",
+   "gold_answerable": true,
+   "gold_answer": "If the cohort of the four preceding graduation semesters contains at least 15 graduates.",
+   "gold_chunk_ids": [
+    "apo-wiai-2026:par21:1"
+   ],
+   "question": "From what cohort size does the Diploma Supplement show the percentage distribution of grades?",
+   "answerable": true,
+   "text": "Die prozentuale Notenverteilung wird basierend auf der Verteilung in den vier vorherigen Abschlusssemestern angegeben, sofern diese Kohorte mindestens 15 Absolventen enthält.",
+   "citations": [
+    "apo-wiai-2026:par21:1"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "apo-wiai-2026:par21:1",
+    "mhb-isss-2024:modulds-rl-m:2",
+    "apo-wiai-2026:par9:3",
+    "mhb-isss-2024:modulxai-adl-m:2",
+    "mhb-isss-2024:moduleesys-adaml-m:2"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Die prozentuale Notenverteilung wird basierend auf der Verteilung in den vier vorherigen Abschlusssemestern angegeben, sofern diese Kohorte mindestens 15 Absolventen enthält.\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 2172,
+    "output": 70
+   },
+   "timings": {
+    "retrieve": 3.547,
+    "generate": 8.157
+   }
+  },
+  {
+   "qid": "f38-de",
+   "lang": "de",
+   "gold_answerable": true,
+   "gold_answer": "Die überschießende Punktezahl wird bei dem am schlechtesten bewerteten Modul abgeschnitten.",
+   "gold_chunk_ids": [
+    "apo-wiai-2026:par19:0"
+   ],
+   "question": "Was geschieht mit überschüssigen ECTS-Punkten, wenn die Grenze einer Modulgruppe überschritten wird?",
+   "answerable": true,
+   "text": "Bei Überschreitung der ECTS-Grenze einer Modulgruppe werden die überschießenden Punktezahl bei dem am schlechtesten bewerteten Modul abgeschnitten.",
+   "citations": [
+    "apo-wiai-2026:par19:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "apo-wiai-2026:par19:0",
+    "stufpo-isss-2024:anhang1:2",
+    "stufpo-isss-2024:anhang1:0",
+    "apo-wiai-2026:par11:0",
+    "stufpo-isss-2024:par36:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Bei Überschreitung der ECTS-Grenze einer Modulgruppe werden die überschießenden Punktezahl bei dem am schlechtesten bewerteten Modul abgeschnitten.\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 2648,
+    "output": 63
+   },
+   "timings": {
+    "retrieve": 3.425,
+    "generate": 10.416
+   }
+  },
+  {
+   "qid": "f38-en",
+   "lang": "en",
+   "gold_answerable": true,
+   "gold_answer": "The excess credits are cut from the worst-graded module.",
+   "gold_chunk_ids": [
+    "apo-wiai-2026:par19:0"
+   ],
+   "question": "What happens to excess ECTS credits when the credit limit of a module group is exceeded?",
+   "answerable": true,
+   "text": "Bei Überschreitung der ECTS-Grenze einer Modulgruppe wird die überschießende Punktezahl bei dem am schlechtesten bewerteten Modul abgeschnitten.",
+   "citations": [
+    "apo-wiai-2026:par19:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "apo-wiai-2026:par19:0",
+    "mhb-isss-2024:allgemeines:1",
+    "mhb-isss-2024:allgemeines:2",
+    "stufpo-isss-2024:anhang1:2",
+    "stufpo-isss-2024:anhang1:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Bei Überschreitung der ECTS-Grenze einer Modulgruppe wird die überschießende Punktezahl bei dem am schlechtesten bewerteten Modul abgeschnitten.\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 2768,
+    "output": 63
+   },
+   "timings": {
+    "retrieve": 4.412,
+    "generate": 12.889
+   }
+  },
+  {
+   "qid": "f39-de",
+   "lang": "de",
+   "gold_answerable": true,
+   "gold_answer": "Einmal oder mehrmals innerhalb der Höchststudiendauer von sechs Fachsemestern.",
+   "gold_chunk_ids": [
+    "apo-wiai-2026:par11:0",
+    "stufpo-isss-2024:par30:0"
+   ],
+   "question": "Wie oft darf man eine nicht bestandene Modulprüfung im Master ISSS wiederholen und wie lange hat man dafür höchstens Zeit?",
+   "answerable": true,
+   "text": "Eine nicht bestandene Modulprüfung kann innerhalb der Höchststudiendauer einmal oder mehrmals wiederholt werden. Die genaue Frist ist nicht spezifiziert, sie erstreckt sich bis zur Höchststudiendauer des Studiengangs.",
+   "citations": [
+    "apo-wiai-2026:par11:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "apo-wiai-2026:par11:0",
+    "apo-wiai-2026:par20:0",
+    "stufpo-isss-2024:par40:0",
+    "stufpo-isss-2024:anhang1:2",
+    "stufpo-isss-2024:par37:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Eine nicht bestandene Modulprüfung kann innerhalb der Höchststudiendauer einmal oder mehrmals wiederholt werden. Die genaue Frist ist nicht spezifiziert, sie erstreckt sich bis zur Höchststudiendauer des Studiengangs.\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 3797,
+    "output": 83
+   },
+   "timings": {
+    "retrieve": 3.818,
+    "generate": 14.159
+   }
+  },
+  {
+   "qid": "f39-en",
+   "lang": "en",
+   "gold_answerable": true,
+   "gold_answer": "Once or several times within the maximum study duration of six semesters.",
+   "gold_chunk_ids": [
+    "apo-wiai-2026:par11:0",
+    "stufpo-isss-2024:par30:0"
+   ],
+   "question": "How often can you retake a failed module exam in the ISSS master's programme, and what is the time limit?",
+   "answerable": false,
+   "text": "The provided excerpts do not contain information about the frequency of retaking failed module exams or specific time limits for the ISSS master's programme.",
+   "citations": [],
+   "invalid_citations": [],
+   "context_ids": [
+    "mhb-isss-2024:allgemeines:0",
+    "stufpo-isss-2024:par40:0",
+    "mhb-isss-2024:modulsss-thesis-m:0",
+    "mhb-isss-2024:modulisosysc-sem-m:0",
+    "stufpo-isss-2024:anhang1:2"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": false, \"answer\": \"The provided excerpts do not contain information about the frequency of retaking failed module exams or specific time limits for the ISSS master's programme.\", \"citations\": []}",
+   "usage": {
+    "input": 3281,
+    "output": 45
+   },
+   "timings": {
+    "retrieve": 4.052,
+    "generate": 13.095
+   }
+  },
+  {
+   "qid": "f40-de",
+   "lang": "de",
+   "gold_answerable": true,
+   "gold_answer": "Prof. Dr. Stefan Ultes.",
+   "gold_chunk_ids": [
+    "mhb-isss-2024:modulds-rl-m:0"
+   ],
+   "question": "Wer ist für das Modul Reinforcement Learning (DS-RL-M) verantwortlich?",
+   "answerable": true,
+   "text": "Prof. Dr. Stefan Ultes",
+   "citations": [
+    "mhb-isss-2024:modulds-rl-m:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "mhb-isss-2024:modulds-rl-m:0",
+    "mhb-isss-2024:modulds-rl-m:1",
+    "mhb-isss-2024:modulds-rl-m:2",
+    "mhb-isss-2024:moduldsg-rds-m:0",
+    "mhb-isss-2024:modulds-convai-m:1"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Prof. Dr. Stefan Ultes\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 2390,
+    "output": 27
+   },
+   "timings": {
+    "retrieve": 4.844,
+    "generate": 8.394
+   }
+  },
+  {
+   "qid": "f40-en",
+   "lang": "en",
+   "gold_answerable": true,
+   "gold_answer": "Prof. Dr. Stefan Ultes.",
+   "gold_chunk_ids": [
+    "mhb-isss-2024:modulds-rl-m:0"
+   ],
+   "question": "Who is responsible for the module Reinforcement Learning (DS-RL-M)?",
+   "answerable": true,
+   "text": "Prof. Dr. Stefan Ultes",
+   "citations": [
+    "mhb-isss-2024:modulds-rl-m:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "mhb-isss-2024:modulds-rl-m:0",
+    "mhb-isss-2024:modulds-rl-m:1",
+    "mhb-isss-2024:modulds-rl-m:2",
+    "mhb-isss-2024:moduldsg-rds-m:0",
+    "mhb-isss-2024:modulds-convai-m:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Prof. Dr. Stefan Ultes\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 2186,
+    "output": 27
+   },
+   "timings": {
+    "retrieve": 4.358,
+    "generate": 2.211
+   }
+  },
+  {
+   "qid": "f47-de",
+   "lang": "de",
+   "gold_answerable": true,
+   "gold_answer": "Standardmäßig auf Deutsch; auf Wunsch kann auf Englisch gewechselt werden.",
+   "gold_chunk_ids": [
+    "mhb-isss-2024:modulhci-us-b:0"
+   ],
+   "question": "In welcher Sprache wird das Modul Ubiquitous Systems (HCI-US-B) standardmäßig unterrichtet?",
+   "answerable": true,
+   "text": "Das Modul Ubiquitous Systems (HCI-US-B) wird standardmäßig in deutscher Sprache unterrichtet.",
+   "citations": [
+    "mhb-isss-2024:modulhci-us-b:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "mhb-isss-2024:modulhci-us-b:0",
+    "mhb-isss-2024:modulhci-us-b:1",
+    "mhb-isss-2024:modulhci-mci-m:0",
+    "mhb-isss-2024:modulhci-mci-m:1",
+    "stufpo-isss-2024:par38:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Das Modul Ubiquitous Systems (HCI-US-B) wird standardmäßig in deutscher Sprache unterrichtet.\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 2227,
+    "output": 44
+   },
+   "timings": {
+    "retrieve": 4.177,
+    "generate": 8.759
+   }
+  },
+  {
+   "qid": "f47-en",
+   "lang": "en",
+   "gold_answerable": true,
+   "gold_answer": "German by default, but it can be changed to English on demand.",
+   "gold_chunk_ids": [
+    "mhb-isss-2024:modulhci-us-b:0"
+   ],
+   "question": "In which language is the module Ubiquitous Systems (HCI-US-B) taught by default?",
+   "answerable": true,
+   "text": "The default language of instruction in this course is German.",
+   "citations": [
+    "mhb-isss-2024:modulhci-us-b:0",
+    "mhb-isss-2024:modulhci-us-b:1"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "mhb-isss-2024:modulhci-us-b:0",
+    "mhb-isss-2024:modulhci-mci-m:0",
+    "mhb-isss-2024:modulhci-us-b:1",
+    "mhb-isss-2024:modulgames-dgs-m:1",
+    "mhb-isss-2024:modulhci-mci-m:1"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"The default language of instruction in this course is German.\", \"citations\": [\"C1\", \"C3\"]}",
+   "usage": {
+    "input": 2576,
+    "output": 34
+   },
+   "timings": {
+    "retrieve": 4.891,
+    "generate": 7.576
+   }
+  },
+  {
+   "qid": "f48-de",
+   "lang": "de",
+   "gold_answerable": true,
+   "gold_answer": "90 Minuten.",
+   "gold_chunk_ids": [
+    "mhb-isss-2024:modulgdi-ifp-m:1"
+   ],
+   "question": "Wie lange dauert die Klausur im Modul Introduction to Functional Programming?",
+   "answerable": true,
+   "text": "Die Klausur im Modul Introduction to Functional Programming dauert 90 Minuten.",
+   "citations": [
+    "mhb-isss-2024:modulgdi-ifp-m:1",
+    "mhb-isss-2024:modulgdi-ifp-m:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "mhb-isss-2024:modulgdi-ifp-m:0",
+    "mhb-isss-2024:modulgdi-fprs-m:1",
+    "mhb-isss-2024:modulgdi-ifp-m:1",
+    "stufpo-isss-2024:anhang1:1",
+    "mhb-isss-2024:anhang:1"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Die Klausur im Modul Introduction to Functional Programming dauert 90 Minuten.\", \"citations\": [\"C3\", \"C1\"]}",
+   "usage": {
+    "input": 2988,
+    "output": 40
+   },
+   "timings": {
+    "retrieve": 3.968,
+    "generate": 10.71
+   }
+  },
+  {
+   "qid": "f48-en",
+   "lang": "en",
+   "gold_answerable": true,
+   "gold_answer": "90 minutes.",
+   "gold_chunk_ids": [
+    "mhb-isss-2024:modulgdi-ifp-m:1"
+   ],
+   "question": "How long is the written exam in the module Introduction to Functional Programming?",
+   "answerable": true,
+   "text": "The written examination for the module Introduction to Functional Programming lasts 90 minutes.",
+   "citations": [
+    "mhb-isss-2024:modulgdi-ifp-m:1"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "mhb-isss-2024:modulgdi-ifp-m:1",
+    "mhb-isss-2024:modulgdi-ifp-m:0",
+    "mhb-isss-2024:modulgdi-fprs-m:1",
+    "mhb-isss-2024:anhang:1",
+    "mhb-isss-2024:modulgdi-fprs-m:2"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"The written examination for the module Introduction to Functional Programming lasts 90 minutes.\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 2762,
+    "output": 35
+   },
+   "timings": {
+    "retrieve": 4.213,
+    "generate": 10.479
+   }
+  },
+  {
+   "qid": "f49-de",
+   "lang": "de",
+   "gold_answerable": true,
+   "gold_answer": "Ein Portfolio.",
+   "gold_chunk_ids": [
+    "mhb-isss-2024:modulgames-dgs-m:2"
+   ],
+   "question": "Welche Prüfungsform hat das Modul Designing Gamified Systems?",
+   "answerable": true,
+   "text": "Das Modul Designing Gamified Systems wird durch einen Prüfungspool bewertet, der entweder in Form einer Klausur oder in Form einer mündlichen Prüfung durchgeführt werden kann.",
+   "citations": [
+    "mhb-isss-2024:modulhci-us-b:2"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "mhb-isss-2024:modulgames-dgs-m:0",
+    "mhb-isss-2024:modulgames-dgs-m:2",
+    "mhb-isss-2024:modulgames-dgs-m:1",
+    "mhb-isss-2024:modulhci-us-b:2",
+    "apo-wiai-2026:par9:1"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Das Modul Designing Gamified Systems wird durch einen Prüfungspool bewertet, der entweder in Form einer Klausur oder in Form einer mündlichen Prüfung durchgeführt werden kann.\", \"citations\": [\"C4\"]}",
+   "usage": {
+    "input": 2713,
+    "output": 63
+   },
+   "timings": {
+    "retrieve": 4.513,
+    "generate": 12.223
+   }
+  },
+  {
+   "qid": "f49-en",
+   "lang": "en",
+   "gold_answerable": true,
+   "gold_answer": "A portfolio.",
+   "gold_chunk_ids": [
+    "mhb-isss-2024:modulgames-dgs-m:2"
+   ],
+   "question": "What is the form of examination in the module Designing Gamified Systems?",
+   "answerable": true,
+   "text": "The form of examination is a portfolio.",
+   "citations": [
+    "mhb-isss-2024:modulgames-dgs-m:2"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "mhb-isss-2024:modulgames-dgs-m:0",
+    "mhb-isss-2024:modulgames-dgs-m:1",
+    "mhb-isss-2024:modulgames-dgs-m:2",
+    "mhb-isss-2024:modulgdi-fprs-m:2",
+    "mhb-isss-2024:modulds-convai-m:3"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"The form of examination is a portfolio.\", \"citations\": [\"C3\"]}",
+   "usage": {
+    "input": 2291,
+    "output": 27
+   },
+   "timings": {
+    "retrieve": 3.693,
+    "generate": 6.689
+   }
+  },
+  {
+   "qid": "u01-de",
+   "lang": "de",
+   "gold_answerable": false,
+   "gold_answer": null,
+   "gold_chunk_ids": [],
+   "question": "Wie hoch sind die Studiengebühren für den Master ISSS?",
+   "answerable": false,
+   "text": "The provided excerpts do not contain information about study fees.",
+   "citations": [],
+   "invalid_citations": [],
+   "context_ids": [
+    "stufpo-isss-2024:par29:0",
+    "stufpo-isss-2024:anhang1:0",
+    "stufpo-isss-2024:par33:0",
+    "mhb-isss-2024:modulisosysc-sem-m:0",
+    "stufpo-isss-2024:anhang1:1"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": false, \"answer\": \"The provided excerpts do not contain information about study fees.\", \"citations\": []}",
+   "usage": {
+    "input": 2809,
+    "output": 28
+   },
+   "timings": {
+    "retrieve": 4.004,
+    "generate": 10.32
+   }
+  },
+  {
+   "qid": "u01-en",
+   "lang": "en",
+   "gold_answerable": false,
+   "gold_answer": null,
+   "gold_chunk_ids": [],
+   "question": "How high are the tuition fees for the ISSS master's programme?",
+   "answerable": false,
+   "text": "The provided excerpts do not contain information about tuition fees for the ISSS master's programme.",
+   "citations": [],
+   "invalid_citations": [],
+   "context_ids": [
+    "mhb-isss-2024:modulisosysc-sem-m:0",
+    "stufpo-isss-2024:anhang1:0",
+    "mhb-isss-2024:modulsss-thesis-m:0",
+    "stufpo-isss-2024:par33:0",
+    "mhb-isss-2024:modulisosysc-proj-m:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": false, \"answer\": \"The provided excerpts do not contain information about tuition fees for the ISSS master's programme.\", \"citations\": []}",
+   "usage": {
+    "input": 2724,
+    "output": 35
+   },
+   "timings": {
+    "retrieve": 4.585,
+    "generate": 10.811
+   }
+  },
+  {
+   "qid": "u02-de",
+   "lang": "de",
+   "gold_answerable": false,
+   "gold_answer": null,
+   "gold_chunk_ids": [],
+   "question": "Gibt es ein Stipendium oder BAföG-Regelungen für Masterstudierende an der Fakultät WIAI?",
+   "answerable": false,
+   "text": "Die Excerpte sprechen nicht über Stipendien oder BAföG-Regelungen für Masterstudierende.",
+   "citations": [],
+   "invalid_citations": [],
+   "context_ids": [
+    "stufpo-isss-2024:par29:0",
+    "apo-wiai-2026:par28:0",
+    "apo-wiai-2026:par1:0",
+    "apo-wiai-2026:par3:0",
+    "apo-wiai-2026:par14:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": false, \"answer\": \"Die Excerpte sprechen nicht über Stipendien oder BAföG-Regelungen für Masterstudierende.\", \"citations\": []}",
+   "usage": {
+    "input": 2377,
+    "output": 44
+   },
+   "timings": {
+    "retrieve": 3.621,
+    "generate": 10.443
+   }
+  },
+  {
+   "qid": "u02-en",
+   "lang": "en",
+   "gold_answerable": false,
+   "gold_answer": null,
+   "gold_chunk_ids": [],
+   "question": "Are there scholarships or BAföG rules for master's students at the WIAI faculty?",
+   "answerable": false,
+   "text": "Die Excerpte beziehen sich auf die Prüfungsordnung und Studien-Prüfungsordnungen und enthalten keine Informationen über Stipendien oder BAföG-Vorschriften für Master-Studierende an der WIAI-Fakultät.",
+   "citations": [],
+   "invalid_citations": [],
+   "context_ids": [
+    "apo-wiai-2026:par3:0",
+    "apo-wiai-2026:par1:0",
+    "stufpo-isss-2024:par29:0",
+    "apo-wiai-2026:par28:0",
+    "apo-wiai-2026:par14:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": false, \"answer\": \"Die Excerpte beziehen sich auf die Prüfungsordnung und Studien-Prüfungsordnungen und enthalten keine Informationen über Stipendien oder BAföG-Vorschriften für Master-Studierende an der WIAI-Fakultät.\", \"citations\": []}",
+   "usage": {
+    "input": 2365,
+    "output": 80
+   },
+   "timings": {
+    "retrieve": 3.659,
+    "generate": 11.499
+   }
+  },
+  {
+   "qid": "u03-de",
+   "lang": "de",
+   "gold_answerable": false,
+   "gold_answer": null,
+   "gold_chunk_ids": [],
+   "question": "Wo finde ich einen Wohnheimplatz in Bamberg?",
+   "answerable": false,
+   "text": "Die Excerpte beziehen sich auf Studien- und Prüfungsregeln und Module des Masterstudiengangs International Software Systems Science und enthalten keine Informationen über Wohnheimplätze in Bamberg.",
+   "citations": [],
+   "invalid_citations": [],
+   "context_ids": [
+    "stufpo-isss-2024:par37:0",
+    "stufpo-isss-2024:ausfertigung:0",
+    "apo-wiai-2026:ausfertigung:0",
+    "mhb-isss-2024:anhang:4",
+    "stufpo-isss-2024:anhang1:2"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": false, \"answer\": \"Die Excerpte beziehen sich auf Studien- und Prüfungsregeln und Module des Masterstudiengangs International Software Systems Science und enthalten keine Informationen über Wohnheimplätze in Bamberg.\", \"citations\": []}",
+   "usage": {
+    "input": 2771,
+    "output": 62
+   },
+   "timings": {
+    "retrieve": 4.202,
+    "generate": 11.963
+   }
+  },
+  {
+   "qid": "u03-en",
+   "lang": "en",
+   "gold_answerable": false,
+   "gold_answer": null,
+   "gold_chunk_ids": [],
+   "question": "Where can I find a room in a student dormitory in Bamberg?",
+   "answerable": false,
+   "text": "The provided excerpts do not contain information about student dormitories or how to find a room in one.",
+   "citations": [],
+   "invalid_citations": [],
+   "context_ids": [
+    "mhb-isss-2024:allgemeines:0",
+    "mhb-isss-2024:allgemeines:2",
+    "mhb-isss-2024:anhang:4",
+    "stufpo-isss-2024:par37:0",
+    "apo-wiai-2026:ausfertigung:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": false, \"answer\": \"The provided excerpts do not contain information about student dormitories or how to find a room in one.\", \"citations\": []}",
+   "usage": {
+    "input": 2700,
+    "output": 37
+   },
+   "timings": {
+    "retrieve": 4.419,
+    "generate": 10.751
+   }
+  },
+  {
+   "qid": "u07-de",
+   "lang": "de",
+   "gold_answerable": false,
+   "gold_answer": null,
+   "gold_chunk_ids": [],
+   "question": "Welche Erasmus-Partneruniversitäten gibt es für das Auslandssemester?",
+   "answerable": false,
+   "text": "Die Erasmus-Partneruniversitäten werden nicht in den gegebenen Excerpts erwähnt.",
+   "citations": [],
+   "invalid_citations": [],
+   "context_ids": [
+    "stufpo-isss-2024:par37:0",
+    "mhb-isss-2024:allgemeines:2",
+    "mhb-isss-2024:anhang:4",
+    "stufpo-isss-2024:anhang1:2",
+    "stufpo-isss-2024:par33:1"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": false, \"answer\": \"Die Erasmus-Partneruniversitäten werden nicht in den gegebenen Excerpts erwähnt.\", \"citations\": []}",
+   "usage": {
+    "input": 3347,
+    "output": 40
+   },
+   "timings": {
+    "retrieve": 4.89,
+    "generate": 10.676
+   }
+  },
+  {
+   "qid": "u07-en",
+   "lang": "en",
+   "gold_answerable": false,
+   "gold_answer": null,
+   "gold_chunk_ids": [],
+   "question": "Which Erasmus partner universities are there for the semester abroad?",
+   "answerable": false,
+   "text": "The excerpts do not provide a list of specific Erasmus partner universities.",
+   "citations": [],
+   "invalid_citations": [],
+   "context_ids": [
+    "stufpo-isss-2024:par37:0",
+    "mhb-isss-2024:allgemeines:2",
+    "mhb-isss-2024:anhang:4",
+    "mhb-isss-2024:anhang:3",
+    "stufpo-isss-2024:anhang1:2"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": false, \"answer\": \"The excerpts do not provide a list of specific Erasmus partner universities.\", \"citations\": []}",
+   "usage": {
+    "input": 3426,
+    "output": 31
+   },
+   "timings": {
+    "retrieve": 4.562,
+    "generate": 7.644
+   }
+  },
+  {
+   "qid": "u10-de",
+   "lang": "de",
+   "gold_answerable": false,
+   "gold_answer": null,
+   "gold_chunk_ids": [],
+   "question": "Was kostet das Semesterticket?",
+   "answerable": false,
+   "text": "{\"answer\": \"Der Frage nach dem Preis für ein Semesterticket kann keine Antwort gegeben werden, da es in den bereitgestellten Textabschnitten kein Informationen über Semestertickets oder deren Kosten gibt.\"}",
+   "citations": [],
+   "invalid_citations": [],
+   "context_ids": [
+    "stufpo-isss-2024:anhang1:2",
+    "stufpo-isss-2024:anhang3:0",
+    "stufpo-isss-2024:anhang1:1",
+    "apo-wiai-2026:par11:0",
+    "apo-wiai-2026:par6:0"
+   ],
+   "error": "reply was not the requested JSON",
+   "raw": "{\"answer\": \"Der Frage nach dem Preis für ein Semesterticket kann keine Antwort gegeben werden, da es in den bereitgestellten Textabschnitten kein Informationen über Semestertickets oder deren Kosten gibt.\"}",
+   "usage": {
+    "input": 8190,
+    "output": 98
+   },
+   "timings": {
+    "retrieve": 3.507,
+    "generate": 34.117
+   }
+  },
+  {
+   "qid": "u10-en",
+   "lang": "en",
+   "gold_answerable": false,
+   "gold_answer": null,
+   "gold_chunk_ids": [],
+   "question": "How much is the semester ticket?",
+   "answerable": false,
+   "text": "The question about the semester ticket is not addressed in any of the provided excerpts.",
+   "citations": [],
+   "invalid_citations": [],
+   "context_ids": [
+    "mhb-isss-2024:modulmobi-adm-m:0",
+    "mhb-isss-2024:anhang:0",
+    "mhb-isss-2024:modulgames-dgs-m:1",
+    "mhb-isss-2024:modulsysnap-ose-m:1",
+    "mhb-isss-2024:modulhci-us-b:1"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": false, \"answer\": \"The question about the semester ticket is not addressed in any of the provided excerpts.\", \"citations\": []}",
+   "usage": {
+    "input": 2506,
+    "output": 33
+   },
+   "timings": {
+    "retrieve": 4.108,
+    "generate": 10.77
+   }
+  },
+  {
+   "qid": "u11-de",
+   "lang": "de",
+   "gold_answerable": false,
+   "gold_answer": null,
+   "gold_chunk_ids": [],
+   "question": "Brauche ich Deutschkenntnisse (DSH oder TestDaF) für den Master ISSS?",
+   "answerable": false,
+   "text": "",
+   "citations": [],
+   "invalid_citations": [],
+   "context_ids": [
+    "stufpo-isss-2024:par33:0",
+    "stufpo-isss-2024:par34:0",
+    "stufpo-isss-2024:par40:0",
+    "stufpo-isss-2024:par39:0",
+    "stufpo-isss-2024:par38:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": false, \"answer\": \"\", \"citations\": []}",
+   "usage": {
+    "input": 2520,
+    "output": 17
+   },
+   "timings": {
+    "retrieve": 5.168,
+    "generate": 7.303
+   }
+  },
+  {
+   "qid": "u11-en",
+   "lang": "en",
+   "gold_answerable": false,
+   "gold_answer": null,
+   "gold_chunk_ids": [],
+   "question": "Do I need German language skills (DSH or TestDaF) for the ISSS master's programme?",
+   "answerable": true,
+   "text": "Für den Zugang zum Masterstudiengang International Software Systems Science sind Englischkenntnisse vorausgesetzt. Zertifikate wie IELTS 6.5 oder TOEFL 90 iBT oder gleichwertige Sprachnachweise reichen aus.",
+   "citations": [
+    "stufpo-isss-2024:par33:0",
+    "mhb-isss-2024:modulgdi-ifp-m:0"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "stufpo-isss-2024:par33:0",
+    "mhb-isss-2024:moduldsg-distrsys-m:1",
+    "mhb-isss-2024:modulgdi-ifp-m:0",
+    "mhb-isss-2024:moduldsg-rds-m:1",
+    "mhb-isss-2024:modulktr-gik-m:1"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Für den Zugang zum Masterstudiengang International Software Systems Science sind Englischkenntnisse vorausgesetzt. Zertifikate wie IELTS 6.5 oder TOEFL 90 iBT oder gleichwertige Sprachnachweise reichen aus.\", \"citations\": [\"C1\", \"C3\"]}",
+   "usage": {
+    "input": 2547,
+    "output": 84
+   },
+   "timings": {
+    "retrieve": 5.064,
+    "generate": 12.514
+   }
+  },
+  {
+   "qid": "u18-de",
+   "lang": "de",
+   "gold_answerable": false,
+   "gold_answer": null,
+   "gold_chunk_ids": [],
+   "question": "Mit welcher Software werden Abschlussarbeiten auf Plagiate geprüft?",
+   "answerable": true,
+   "text": "Die digitale Fassung einer durch Software unterstützten, anonymisierten Prüfung auf Plagiate unterzogen werden kann.",
+   "citations": [
+    "apo-wiai-2026:par9:1"
+   ],
+   "invalid_citations": [],
+   "context_ids": [
+    "apo-wiai-2026:par9:1",
+    "apo-wiai-2026:par7:0",
+    "apo-wiai-2026:par9:3",
+    "stufpo-isss-2024:par35:0",
+    "mhb-isss-2024:modulswt-asv-m:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": true, \"answer\": \"Die digitale Fassung einer durch Software unterstützten, anonymisierten Prüfung auf Plagiate unterzogen werden kann.\", \"citations\": [\"C1\"]}",
+   "usage": {
+    "input": 3581,
+    "output": 48
+   },
+   "timings": {
+    "retrieve": 4.846,
+    "generate": 15.06
+   }
+  },
+  {
+   "qid": "u18-en",
+   "lang": "en",
+   "gold_answerable": false,
+   "gold_answer": null,
+   "gold_chunk_ids": [],
+   "question": "Which software is used to check theses for plagiarism?",
+   "answerable": false,
+   "text": "The excerpts do not mention any specific software used for checking theses for plagiarism.",
+   "citations": [],
+   "invalid_citations": [],
+   "context_ids": [
+    "mhb-isss-2024:modulgdi-fprs-m:2",
+    "mhb-isss-2024:modulswt-asv-m:1",
+    "mhb-isss-2024:modulswt-asv-m:0",
+    "mhb-isss-2024:allgemeines:0",
+    "apo-wiai-2026:par9:1"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": false, \"answer\": \"The excerpts do not mention any specific software used for checking theses for plagiarism.\", \"citations\": []}",
+   "usage": {
+    "input": 3324,
+    "output": 33
+   },
+   "timings": {
+    "retrieve": 3.986,
+    "generate": 12.562
+   }
+  },
+  {
+   "qid": "u20-de",
+   "lang": "de",
+   "gold_answerable": false,
+   "gold_answer": null,
+   "gold_chunk_ids": [],
+   "question": "Welche Gebühr fällt für eine Nachfrist an, wenn die Höchststudiendauer überschritten wird?",
+   "answerable": false,
+   "text": "Die Excerpte beziehen sich nicht auf Gebühren für Nachfristen.",
+   "citations": [],
+   "invalid_citations": [],
+   "context_ids": [
+    "apo-wiai-2026:par20:0",
+    "apo-wiai-2026:par11:0",
+    "apo-wiai-2026:par13:0",
+    "apo-wiai-2026:par19:0",
+    "stufpo-isss-2024:par30:0"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": false, \"answer\": \"Die Excerpte beziehen sich nicht auf Gebühren für Nachfristen.\", \"citations\": []}",
+   "usage": {
+    "input": 2087,
+    "output": 35
+   },
+   "timings": {
+    "retrieve": 3.369,
+    "generate": 7.828
+   }
+  },
+  {
+   "qid": "u20-en",
+   "lang": "en",
+   "gold_answerable": false,
+   "gold_answer": null,
+   "gold_chunk_ids": [],
+   "question": "What fee is charged for the extension when the maximum study duration is exceeded?",
+   "answerable": false,
+   "text": "Die Excerpte sprechen nicht über Gebühren für Erweiterungen der Höchststudienzeit.",
+   "citations": [],
+   "invalid_citations": [],
+   "context_ids": [
+    "apo-wiai-2026:par20:0",
+    "stufpo-isss-2024:par30:0",
+    "apo-wiai-2026:par11:0",
+    "apo-wiai-2026:par13:0",
+    "mhb-isss-2024:modulvis-ivva-m:1"
+   ],
+   "error": null,
+   "raw": "{\"answerable\": false, \"answer\": \"Die Excerpte sprechen nicht über Gebühren für Erweiterungen der Höchststudienzeit.\", \"citations\": []}",
+   "usage": {
+    "input": 2140,
+    "output": 41
+   },
+   "timings": {
+    "retrieve": 3.287,
+    "generate": 7.748
+   }
+  }
+ ]
+}
