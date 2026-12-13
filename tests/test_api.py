@@ -174,8 +174,9 @@ class RecordingTracer:
     def __init__(self):
         self.asks, self.votes, self.flushes = [], [], 0
 
-    def record_ask(self, question_id, question, result, model):
+    def record_ask(self, question_id, question, result, model, elapsed=None):
         self.asks.append((question_id, question, result.answerable, model))
+        self.elapsed = elapsed
 
     def record_feedback(self, question_id, positive, comment):
         self.votes.append((question_id, positive, comment))
@@ -191,6 +192,7 @@ def test_each_answer_gets_a_fresh_question_id_and_a_trace():
     assert all(len(i) == 32 and int(i, 16) >= 0 for i in ids) and ids[0] != ids[1]
     assert [a[0] for a in tracer.asks] == ids and tracer.asks[0][1] == "Wie lange?"
     assert tracer.flushes == 2  # flushed after each response
+    assert isinstance(tracer.elapsed, float) and tracer.elapsed >= 0  # request time is passed on
 
 
 def test_failed_model_call_is_not_traced_as_an_answer():

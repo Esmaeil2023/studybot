@@ -14,8 +14,8 @@ class FakeObservation:
     def update(self, **kwargs):
         self.log.append(("update", self.name, kwargs))
 
-    def end(self):
-        self.log.append(("end", self.name, {}))
+    def end(self, **kwargs):
+        self.log.append(("end", self.name, kwargs))
 
 
 class FakeLangfuse:
@@ -108,3 +108,21 @@ def test_feedback_log_line_has_no_personal_fields():
     line = json.loads(telemetry.feedback_record("a" * 32, False, "Seite falsch"))
     assert set(line) == {"event", "question_id", "rating", "comment"}
     assert line["rating"] == "down" and line["comment"] == "Seite falsch"
+
+
+def test_spans_get_their_real_durations_through_the_end_time(monkeypatch):
+    monkeypatch.setattr(telemetry, "_now_ns", lambda: 1_000)
+    fake = FakeLangfuse()
+    telemetry.LangfuseTracer(fake).record_ask("f" * 32, "q", RESULT, "m", elapsed=1.9)
+    ends = {name: kw["end_time"] - 1_000 for event, name, kw in fake.log if event == "end"}
+    assert ends == {"retrieve": 400_000_000, "generate": 1_200_000_000, "ask": 1_900_000_000}
+
+
+def test_total_duration_falls_back_to_the_sum_of_the_steps(monkeypatch):
+    monkeypatch.setattr(telemetry, "_now_ns", lambda: 0)
+    fake = FakeLangfuse()
+    telemetry.LangfuseTracer(fake).record_ask("f" * 32, "q", RESULT, "m")
+    (root_end,) = [
+        kw["end_time"] for event, name, kw in fake.log if event == "end" and name == "ask"
+    ]
+    assert root_end == 1_600_000_000

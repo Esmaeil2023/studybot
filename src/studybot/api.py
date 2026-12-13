@@ -197,6 +197,7 @@ def create_app(
             raise HTTPException(status_code=503, detail="still starting up")
         question, question_id = body.question.strip(), new_question_id()
         with lock:
+            started = time.perf_counter()
             try:
                 result = state["pipeline"].answer(question)
             except Exception as error:  # the model API can fail (network, quota, overload)
@@ -204,7 +205,7 @@ def create_app(
                     status_code=502, detail=f"model call failed: {error}"
                 ) from error
         model = getattr(getattr(state["pipeline"], "llm", None), "name", "unknown")
-        tracer.record_ask(question_id, question, result, model)
+        tracer.record_ask(question_id, question, result, model, time.perf_counter() - started)
         background.add_task(tracer.flush)  # runs after the response is sent
         if result.error:
             raise HTTPException(status_code=502, detail="the model's reply was unreadable, retry")
