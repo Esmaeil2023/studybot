@@ -418,6 +418,15 @@ machine. Set with `STUDYBOT_PROVIDER=openai`, `STUDYBOT_LLM_BASE_URL=http://loca
   show the order of magnitude. The 14B model is about three times slower than the 7B model.
 - Gemini's row is from the dev run `results_gemini_v12/`.
 
+## Kubernetes (Helm chart, tested on kind)
+
+The same image also runs on Kubernetes: a Helm chart in `deploy/helm/studybot` (Deployment,
+Service, ConfigMap, Secret, startup/readiness/liveness probes on `/health`, resource requests and
+limits, optional autoscaler). The `kubernetes` workflow builds the image, installs the chart on a
+kind cluster inside GitHub Actions, asks five questions through the Service
+(`python -m studybot.smoke`) and checks that a killed pod is replaced. How to run it locally and
+what each manifest does: [docs/kubernetes.md](docs/kubernetes.md).
+
 ## Known limitations
 
 - The parser is tested on synthetic PDFs (regulation and handbook) and was checked by eye on the

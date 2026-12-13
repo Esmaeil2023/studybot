@@ -1,0 +1,10 @@
+StudyBot is installed as release "{{ .Release.Name }}" in namespace "{{ .Release.Namespace }}".
+
+Watch the pods start (loading the models takes about a minute):
+  kubectl get pods -l app.kubernetes.io/instance={{ .Release.Name }} -w
+
+Then open a tunnel from your computer to the Service:
+  kubectl port-forward svc/{{ include "studybot.fullname" . }} 8080:{{ .Values.service.port }}
+
+and visit http://localhost:8080 or run:
+  PYTHONPATH=src python -m studybot.smoke --url http://localhost:8080
