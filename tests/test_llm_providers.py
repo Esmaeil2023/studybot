@@ -123,3 +123,19 @@ def test_token_usage_is_read_from_the_reply(monkeypatch):
     llm = make(monkeypatch, handler)
     llm.complete("s", "u")
     assert llm.last_usage == {"input": 812, "output": 37}
+
+
+def test_local_server_mode_sends_no_tool_and_can_force_json(monkeypatch):
+    sent = []
+
+    def handler(request):
+        sent.append(json.loads(request.content))
+        return httpx.Response(200, json={"choices": [{"message": {"content": "{}"}}]})
+
+    make(monkeypatch, handler).complete("s", "u")
+    assert "tools" in sent[0] and "response_format" not in sent[0]
+
+    env = {"STUDYBOT_LLM_TOOLS": "off", "STUDYBOT_LLM_JSON": "on"}
+    make(monkeypatch, handler, **env).complete("s", "u")
+    assert "tools" not in sent[1] and "tool_choice" not in sent[1]
+    assert sent[1]["response_format"] == {"type": "json_object"}

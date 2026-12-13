@@ -184,7 +184,9 @@ class OpenAICompatLLM:
         effort = os.environ.get("STUDYBOT_LLM_REASONING")  # e.g. low: less "thinking", faster
         if effort:
             body["reasoning_effort"] = effort
-        if self.tool:
+        # STUDYBOT_LLM_TOOLS=off: no tool call, the model replies with the JSON in plain text
+        # (the prompt asks for it). Some local servers reject forced tool calls.
+        if self.tool and os.environ.get("STUDYBOT_LLM_TOOLS", "on").lower() != "off":
             function = {
                 "name": self.tool["name"],
                 "description": self.tool.get("description", ""),
@@ -192,6 +194,8 @@ class OpenAICompatLLM:
             }
             body["tools"] = [{"type": "function", "function": function}]
             body["tool_choice"] = {"type": "function", "function": {"name": self.tool["name"]}}
+        elif os.environ.get("STUDYBOT_LLM_JSON", "off").lower() == "on":
+            body["response_format"] = {"type": "json_object"}  # local servers: force valid JSON
         return body
 
     def complete(self, system: str, user: str) -> str:
@@ -212,6 +216,8 @@ class OpenAICompatLLM:
             if reply.status_code not in (429, 503) or attempt == self.attempts - 1:
                 break
             time.sleep(min(10 * 2**attempt, 90))
+        if reply.is_error:  # the server's own message says why (e.g. a 400)
+            print(f"{reply.status_code} from {self.base_url}: {reply.text[:500]}", file=sys.stderr)
         reply.raise_for_status()
         data = reply.json()
         usage = data.get("usage") or {}
