@@ -23,12 +23,22 @@ from __future__ import annotations
 import json
 import logging
 import os
+import time
 import uuid
 from typing import Any, Protocol
 
 log = logging.getLogger("studybot")
 
 FEEDBACK_SCORE = "user_feedback"  # name of the score in Langfuse: 1 = thumbs up, 0 = down
+
+
+def _now_ns() -> int:
+    return time.time_ns()
+
+
+def _end_at(seconds: float | None) -> int:
+    """End time (ns) that gives a span the given duration, since it is created just now."""
+    return _now_ns() + int(max(seconds or 0.0, 0.0) * 1e9)
 
 
 def new_question_id() -> str:
@@ -39,7 +49,9 @@ def new_question_id() -> str:
 class Tracer(Protocol):
     enabled: bool
 
-    def record_ask(self, question_id: str, question: str, result: Any, model: str) -> None: ...
+    def record_ask(
+        self, question_id: str, question: str, result: Any, model: str, elapsed: float | None = None
+    ) -> None: ...
 
     def record_feedback(self, question_id: str, positive: bool, comment: str | None) -> None: ...
 
@@ -51,7 +63,7 @@ class NullTracer:
 
     enabled = False
 
-    def record_ask(self, question_id, question, result, model) -> None:
+    def record_ask(self, question_id, question, result, model, elapsed=None) -> None:
         pass
 
     def record_feedback(self, question_id, positive, comment) -> None:
@@ -63,8 +75,13 @@ class NullTracer:
 
 class LangfuseTracer:
     """One trace per question: a root span `ask` with two children, `retrieve` (the passages the
-    model saw) and `generate` (model, tokens). Durations are attached as metadata, measured by
-    the pipeline itself; the trace's own duration is the whole request."""
+    model saw) and `generate` (model, tokens).
+
+    The spans are created after the answer exists (Langfuse cannot take a start time), so each
+    gets its real duration through its end time: `ask` the whole request, the children their own
+    step. All three start at the moment of recording, so the timeline shows overlapping bars and
+    the trace start is later than the request start by about the latency. The durations, which
+    are what latency statistics use, are right."""
 
     enabled = True
 
@@ -75,7 +92,9 @@ class LangfuseTracer:
             client = Langfuse()  # reads the LANGFUSE_* variables
         self._client = client
 
-    def record_ask(self, question_id: str, question: str, result: Any, model: str) -> None:
+    def record_ask(
+        self, question_id: str, question: str, result: Any, model: str, elapsed: float | None = None
+    ) -> None:
         try:
             timings = getattr(result, "timings", None) or {}
             usage = getattr(result, "usage", None) or {}
@@ -92,7 +111,7 @@ class LangfuseTracer:
                 output={"chunk_ids": list(getattr(result, "context_ids", []) or [])},
                 metadata={"seconds": timings.get("retrieve")},
             )
-            retrieve.end()
+            retrieve.end(end_time=_end_at(timings.get("retrieve")))
             generate = root.start_observation(
                 name="generate",
                 as_type="generation",
@@ -101,7 +120,7 @@ class LangfuseTracer:
                 usage_details={k: v for k, v in usage.items() if v},
                 metadata={"seconds": timings.get("generate")},
             )
-            generate.end()
+            generate.end(end_time=_end_at(timings.get("generate")))
             root.update(
                 output={
                     "answerable": getattr(result, "answerable", None),
@@ -110,7 +129,7 @@ class LangfuseTracer:
                     "error": getattr(result, "error", None),
                 },
             )
-            root.end()
+            root.end(end_time=_end_at(elapsed if elapsed is not None else sum(timings.values())))
         except Exception as error:  # never let tracing break an answer
             log.warning("tracing failed: %s", error)
 
