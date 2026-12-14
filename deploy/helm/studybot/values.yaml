@@ -34,12 +34,14 @@ secret:
 # requests: what the scheduler reserves for a pod (it only starts where this fits).
 # limits: the ceiling. Above the memory limit the container is killed (OOMKilled); above the
 # CPU limit it is slowed down (throttled), not killed.
+# Measured on a laptop cluster (10 CPUs, no GPU): one question takes about 57 s with a limit of
+# 2 CPUs and about 26 s with 4, because the search model and the reranker run on the CPU only.
 resources:
   requests:
     cpu: "1"
     memory: 3Gi
   limits:
-    cpu: "2"
+    cpu: "4"
     memory: 4Gi
 
 # Health checks, all on GET /health. uvicorn only opens the port after both models are loaded,
@@ -56,6 +58,16 @@ probes:
     periodSeconds: 20
     timeoutSeconds: 5
     failureThreshold: 3
+
+# How a new version replaces the old one. maxSurge 0 + maxUnavailable 1: stop the old pod first,
+# then start the new one. The service is down for about a minute during an upgrade, but it never
+# needs room for two pods at once (each one asks for 3 GiB, more than a laptop cluster has spare).
+# On a bigger cluster use maxSurge 1 + maxUnavailable 0 for upgrades without downtime.
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 0
+    maxUnavailable: 1
 
 # Optional: add pods when CPU is high. Needs metrics-server in the cluster (kind has none by
 # default). When on, it decides the number of pods and replicaCount is ignored.

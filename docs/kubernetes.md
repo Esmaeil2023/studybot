@@ -48,6 +48,10 @@ The heart of the chart. It says: keep `replicaCount` pods of the image `studybot
   missing and makes a new one. That is the "self-healing" the CI job checks.
 - A new image or new settings make a new ReplicaSet; the old pods are replaced step by step (a
   **rolling update**), so the service does not go down.
+- The update strategy is `maxSurge: 0, maxUnavailable: 1`: the old pod is stopped before the new one
+  starts. The default (start the new pod first) needs room for two pods at once; on a laptop
+  cluster that is the first thing to fail, because each pod requests 3 GiB and the new one stays
+  `Pending` ("Insufficient memory"). The price is about a minute of downtime during an upgrade.
 - The `checksum/config` annotation is a hash of the ConfigMap. When a setting changes, the hash
   changes, the pod template changes, and `helm upgrade` therefore restarts the pods. Without it,
   pods would keep the old environment variables.
@@ -72,12 +76,15 @@ would need a long delay for every check, or it would kill the pod while it is st
 
 ```yaml
 requests: {cpu: "1", memory: 3Gi}    # reserved; the pod is only placed on a node that has this
-limits:   {cpu: "2", memory: 4Gi}    # ceiling
+limits:   {cpu: "4", memory: 4Gi}    # ceiling
 ```
 
 - **Memory limit**: above 4 GiB the container is killed (`OOMKilled` in `kubectl describe pod`).
   The two models need about 3.5 GB, which is why Cloud Run also uses 4 GiB.
-- **CPU limit**: above 2 cores the container is slowed down (throttled), never killed.
+- **CPU limit**: above the limit the container is slowed down (throttled), never killed. Measured
+  here: one question takes about 57 s with a limit of 2 CPUs and about 26 s with 4. The search
+  model and the reranker run on the CPU only (a Linux container cannot use the Mac's GPU), so the
+  work is compute-bound and the time falls almost in step with the CPUs. The default is therefore 4.
 - **Requests** decide placement: with 3 GiB requested, a node with 8 GB fits two pods, not three.
   A pod that fits nowhere stays `Pending`.
 
@@ -115,7 +122,8 @@ users at once.
 
 ## Run it on your laptop
 
-Needs Docker Desktop (Settings > Resources: at least 8 GB memory) and the three tools:
+Needs Docker Desktop (Settings > Resources: at least 8 GB memory; with less, a second pod or a
+rolling update cannot be placed) and the three tools:
 
 ```bash
 brew install kind kubectl helm

@@ -41,7 +41,7 @@ QUESTIONS = [
 RETRY_STATUS = {429, 502, 503}  # rate limit, model API hiccup, still starting
 
 
-def request(url: str, body: dict | None = None, api_key: str = "", timeout: float = 120):
+def request(url: str, body: dict | None = None, api_key: str = "", timeout: float = 300):
     """GET (body None) or POST JSON; returns (status, parsed JSON or None)."""
     data = None if body is None else json.dumps(body).encode()
     headers = {"Content-Type": "application/json"} if body is not None else {}
@@ -54,6 +54,9 @@ def request(url: str, body: dict | None = None, api_key: str = "", timeout: floa
             return reply.status, json.loads(raw) if raw else None
     except urllib.error.HTTPError as error:
         return error.code, None
+    except (urllib.error.URLError, OSError) as error:  # timeout, connection reset, pod gone
+        print(f"      {type(error).__name__}: {error}")
+        return 0, None
 
 
 def wait_healthy(base: str, wait: float, pause: float = 5) -> bool:

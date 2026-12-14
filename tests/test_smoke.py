@@ -95,3 +95,14 @@ def test_check_reply_catches_missing_citations():
 def test_unreachable_service_fails_fast(capsys):
     assert smoke.main(["--url", "http://127.0.0.1:9", "--wait", "0"]) == 1
     assert "did not answer" in capsys.readouterr().out
+
+
+def test_a_timeout_is_reported_as_a_failure_not_a_traceback(monkeypatch, capsys):
+    monkeypatch.setattr(smoke, "wait_healthy", lambda *a, **k: True)
+
+    def slow(url, data=None, headers=None):
+        raise TimeoutError("timed out")
+
+    monkeypatch.setattr(smoke.urllib.request, "urlopen", lambda req, timeout=0: slow(req))
+    assert smoke.main(["--attempts", "1", "--pause", "0"]) == 1
+    assert "FAIL" in capsys.readouterr().out
