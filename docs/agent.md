@@ -137,8 +137,62 @@ reported as a result.
 
 ## 7. Results
 
-*Not measured yet.* Run the commands in section 3, then this table is filled with the printed
-numbers and the date, the model's exact name, and the machine.
+Measured on 14 December 2026 on a MacBook Air (local models through Ollama, retrieval with the
+full StudyBot retriever on the laptop), 30 questions, temperature 0. Raw per-question files are in
+`results_agent_qwen2.5_7b/`, `results_agent_qwen2.5_14b/` and `results_agent_gemini/`.
+
+| model | tool choice | answer correct | model calls per question | latency per question (median / p90) |
+|---|---:|---:|---:|---:|
+| qwen2.5:7b (local) | **26/30** | 23/30 | 1.83 | 4.3 s / 10.1 s |
+| qwen2.5:14b (local) | 24/30 | 23/30 | 1.67 | 10.1 s / 38.0 s |
+| gemini-3.5-flash-lite (free key) | **29/30** | **29/30** | 2.23 | 10.9 s / 43.7 s |
+
+By group (tool choice / answer correct):
+
+| group | 7b | 14b | Gemini |
+|---|---:|---:|---:|
+| one tool (20) | 19 / 14 | 16 / 15 | 19 / 19 |
+| two tools (5) | 2 / 5 | 3 / 3 | 5 / 5 |
+| no tool (5) | 5 / 4 | 5 / 5 | 5 / 5 |
+
+What the numbers say, and what they do not:
+
+- **Tool choice is good, even for a 7B model on a laptop.** It never called a tool for a
+  question that needs none (5/5 for all three models) and picked the right single tool 19 times
+  out of 20. Its weak point is the two-tool questions: it often stopped after the first tool
+  (it handled 2 of 5).
+- **The 14B model was not better than the 7B model.** The differences between 24, 26 and 29 are
+  a few questions out of 30, and runs vary: an earlier round of the same models, before two
+  fixes described below, gave 26 and 25. Read it as "7B and 14B are about equal on this set, and
+  Gemini is ahead", not as a precise ranking.
+- **Gemini was ahead on answers** (29 vs 23). Its one miss, d05, is a loop: after the right tool
+  it searched five more times and hit the 6-call limit without answering. Its latency is the free
+  tier's (rate limits and waiting), not a measure of the model.
+- **The local latency figures include the slow part of the pipeline:** the retriever (embedding
+  and reranking) runs on the laptop for every search. A lookup question takes 2 to 3 seconds, a
+  search question 8 to 14 seconds with the 7B model.
+
+### Why the questions failed
+
+| cause | questions | note |
+|---|---|---|
+| the model invented an argument | m03 (7b): module code `INetW-EA-M`; t03 (7b): German module name | the tool returns "no match" and the model gave up or guessed |
+| the model skipped a needed second tool | 7b: t02, t03, t05 | for t02 and t05 the one tool it used (`compute_credits`) already returns the 60-ECTS threshold and the answers were right, so these are scored strictly |
+| bad output of the 14B model | 14b: m03, d01, t04 (Thai or garbled text), s02, t02 (empty reply) | a known weakness of Qwen models with tool prompts; it is not a tool problem |
+| wrong arithmetic without a tool | 7b: n02 ("17 times 3" answered 42) | the tool choice was right, the maths was not |
+| scoring is a strict text match | 14b: c03 (said the student cannot register, in other words), d04 ("ein Monat" instead of "einen Monat") | the answers are right; counted wrong. Not changed after the fact |
+| a loop | Gemini: d05 | six model calls without a final answer |
+
+### What was changed after the first runs
+
+The first complete round showed two faults in the code, both fixed before the numbers above:
+
+1. Gemini 3 needs the "thought signature" of each tool call sent back; without it every question
+   with a tool failed with a 400 error. The agent now returns it unchanged.
+2. `search_regulations` let the model choose how many passages to fetch, and the 7B model chose one
+   each time. The server now always returns five.
+
+No question and no scoring rule was changed after seeing results.
 
 ## 8. Interview notes
 

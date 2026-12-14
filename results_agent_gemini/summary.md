@@ -1,10 +1,13 @@
-Model: gemini-3.5-flash-lite   questions: 30   errors: 25
+Model: gemini-3.5-flash-lite   questions: 30   errors: 1
 
 | group | questions | tool choice | answer correct |
 |---|---:|---:|---:|
-| one tool | 20 | 20/20 | 0/20 |
-| two tools | 5 | 5/5 | 0/5 |
+| one tool | 20 | 19/20 | 19/20 |
+| two tools | 5 | 5/5 | 5/5 |
 | no tool | 5 | 5/5 | 5/5 |
-| **all** | 30 | **30/30** | **5/30** |
+| **all** | 30 | **29/30** | **29/30** |
 
-model calls per question (mean): 1   latency per question: median 5.1 s, p90 17.1 s
+model calls per question (mean): 2.23   latency per question: median 10.9 s, p90 43.7 s
+
+wrong tool choice:
+  d05: expected ['exam_deadlines'], used ['exam_deadlines', 'search_regulations', 'search_regulations', 'search_regulations', 'search_regulations', 'search_regulations']

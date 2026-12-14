@@ -1,17 +1,17 @@
 {
   "n": 30,
   "tool_choice": 26,
-  "answer_correct": 24,
-  "both": 20,
+  "answer_correct": 23,
+  "both": 19,
   "errors": 0,
-  "mean_model_calls": 1.8,
-  "median_seconds": 3.9,
-  "p90_seconds": 7.5,
+  "mean_model_calls": 1.83,
+  "median_seconds": 4.3,
+  "p90_seconds": 10.1,
   "by_kind": {
     "one tool": {
       "n": 20,
       "tool_choice": 19,
-      "answer_correct": 15
+      "answer_correct": 14
     },
     "two tools": {
       "n": 5,

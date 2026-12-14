@@ -477,6 +477,10 @@ python -m studybot.agent "Who is responsible for Reinforcement Learning?" \
 make agent-ollama MODEL=qwen2.5:7b
 ```
 
+Measured on 30 questions (14 Dec 2026): tool choice correct in 26/30 with a local qwen2.5:7b,
+24/30 with qwen2.5:14b and 29/30 with Gemini 3.5 Flash-Lite; answer correctness 23, 23 and 29 out
+of 30. Small test set, so differences of a few questions are noise.
+
 How it works, how it is scored, its limits and the results: [docs/agent.md](docs/agent.md).
 
 ## Known limitations
