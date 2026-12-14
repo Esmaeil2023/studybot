@@ -1,0 +1,59 @@
+name: agent
+on:
+  pull_request:
+    paths:
+      - "src/studybot/agent*.py"
+      - "src/studybot/mcp_server.py"
+      - "data/eval/agent_questions.jsonl"
+      - "tests/test_agent.py"
+      - ".github/workflows/agent.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/studybot/agent*.py"
+      - "src/studybot/mcp_server.py"
+      - "data/eval/agent_questions.jsonl"
+      - "tests/test_agent.py"
+      - ".github/workflows/agent.yml"
+  workflow_dispatch:
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -e ".[dev,agent]" numpy
+
+      - name: Build chunks.jsonl from the official PDFs (it is not in git)
+        run: |
+          python - <<'PY'
+          import sys
+          from studybot.check_sources import download, load_config
+          _cfg, docs = load_config("configs/ingest.yaml")
+          checks = [download(doc) for doc in docs]
+          for c in checks:
+              print("ok  " if c.ok else "FAIL", c.name, c.detail)
+          sys.exit(0 if all(c.ok for c in checks) else 1)
+          PY
+          python -m studybot.ingest --config configs/ingest.yaml --out data/processed/chunks.jsonl
+
+      - name: Tests that need the real documents (deadline quotes, gold tool calls)
+        run: pytest -q tests/test_agent.py
+
+      # A rule-based stand-in plays the model, so no secret and no GPU is needed. This proves that
+      # the MCP server starts, the agent loop runs through it, and the scoring prints its table.
+      # It says nothing about how well a real model chooses tools (see docs/agent.md).
+      - name: Evaluation with the mock model
+        run: python -m studybot.agent_eval --model mock-rules --retriever bm25 --out agent_mock_results
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agent-mock-results
+          path: agent_mock_results
