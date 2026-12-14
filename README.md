@@ -6,7 +6,8 @@ hand-written test set.
 
 **Status:** complete. Parsing and chunking, evaluation set, retrieval and reranking, cited
 answers with abstention, correctness and faithfulness evaluation, FastAPI service, Docker image,
-CI, and a live demo on Google Cloud Run (see [Live demo](#live-demo-google-cloud-run)).
+CI, and a live demo on Google Cloud Run until the end of the free trial (see
+[Live demo](#live-demo-google-cloud-run) and [After the trial](#after-the-trial)).
 
 ## Quickstart
 
@@ -312,13 +313,39 @@ https://github.com/user-attachments/assets/905bff8e-fa89-4346-bca3-62d941b6a029
 Deployed with `scripts/deploy_cloud_run.sh` and checked in a browser: a German answer with its
 citation, and a refusal for an out-of-scope question. Notes:
 
-- It runs on a Google Cloud free trial, so the link stops working when the trial ends (about
-  26 Jan 2027). The code and results in this repository do not depend on it.
+- It runs on a Google Cloud free trial and will be switched off when the trial ends (about
+  26 Jan 2027); see "After the trial" below. The code and results in this repository do not
+  depend on it.
 - The first visit after idle takes about a minute while the two models load.
 - One instance serves one request at a time; a second simultaneous request is turned away by
   Cloud Run ("busy, try again"), and there is a per-visitor rate limit.
 - The live demo answers with Google Gemini (`gemini-3.5-flash-lite`, free tier), not Claude.
   Questions are sent to Google, so the page asks visitors not to enter personal data.
+
+### After the trial
+
+**Decision (December 2026): the live demo goes offline when the trial ends.** The service needs
+about 4 GB of RAM, so static hosting cannot serve it; free Docker hosting on Hugging Face Spaces
+now requires a paid plan (checked December 2026); keeping Cloud Run means a paid billing account;
+and this project's budget is EUR 0. What stays:
+
+- the screen recording above and the measured results in this README;
+- one-command local runs: Docker (above) and Kubernetes ([docs/kubernetes.md](docs/kubernetes.md));
+- the `kubernetes` workflow, which on every change to the image or the chart builds the image
+  from the official PDFs, starts it on a kind cluster and asks five questions (see the green runs
+  under Actions);
+- the Terraform in `infra/` ([docs/terraform.md](docs/terraform.md)), which describes the Cloud
+  Run setup. It is validated in CI; it documents the setup that existed and is not applied again
+  after the trial.
+
+To switch the demo off and leave nothing behind that could be billed later:
+
+```bash
+gcloud run services delete studybot --region europe-west3
+gcloud artifacts repositories delete studybot --location europe-west3
+gcloud secrets delete studybot-llm-key
+gcloud secrets delete studybot-langfuse-secret
+```
 
 ### Monitoring and feedback
 
