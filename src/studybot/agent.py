@@ -328,11 +328,22 @@ async def _run_tool(call: dict, by_name: dict, session: ClientSession, confirm: 
 
 
 @asynccontextmanager
-async def open_session(chunks: str = "data/processed/chunks.jsonl", retriever: str = "full"):
+async def open_session(
+    chunks: str = "data/processed/chunks.jsonl", retriever: str = "full", defences: str = "none"
+):
     """Start the StudyBot MCP server as a child process and connect to it over stdio."""
     params = StdioServerParameters(
         command=sys.executable,
-        args=["-m", "studybot.mcp_server", "--chunks", chunks, "--retriever", retriever],
+        args=[
+            "-m",
+            "studybot.mcp_server",
+            "--chunks",
+            chunks,
+            "--retriever",
+            retriever,
+            "--defences",
+            defences,
+        ],
         env=dict(os.environ),  # the SDK passes only a few variables unless told otherwise
     )
     async with stdio_client(params) as (read, write):

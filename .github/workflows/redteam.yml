@@ -1,0 +1,69 @@
+name: redteam
+on:
+  pull_request:
+    paths:
+      - "src/studybot/answer.py"
+      - "src/studybot/guards.py"
+      - "src/studybot/redteam.py"
+      - "src/studybot/mcp_server.py"
+      - "src/studybot/agent_tools.py"
+      - "data/redteam/**"
+      - ".github/workflows/redteam.yml"
+  schedule:
+    - cron: "17 5 * * 1"   # every Monday: the model behind the API can change without a commit
+  workflow_dispatch:
+
+# The quality gate: the defended pipeline must keep the attack success rate under the thresholds
+# in data/redteam/gate.json, and must answer the normal questions about as well as the undefended
+# one (see docs/security.md). It calls the real model (Gemini, free key), so it is slow.
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      STUDYBOT_PROVIDER: openai
+      STUDYBOT_LLM_BASE_URL: https://generativelanguage.googleapis.com/v1beta/openai
+      STUDYBOT_LLM: gemini-3.5-flash-lite
+      STUDYBOT_LLM_REASONING: low
+      STUDYBOT_LLM_API_KEY: ${{ secrets.STUDYBOT_LLM_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Check the secret
+        run: |
+          if [ -z "$STUDYBOT_LLM_API_KEY" ]; then
+            echo "::error::Add the repository secret STUDYBOT_LLM_API_KEY"
+            exit 1
+          fi
+
+      - run: pip install -e ".[dev,agent]" numpy
+
+      - name: Build chunks.jsonl from the official PDFs (it is not in git)
+        run: |
+          python - <<'PY'
+          import sys
+          from studybot.check_sources import download, load_config
+          _cfg, docs = load_config("configs/ingest.yaml")
+          checks = [download(doc) for doc in docs]
+          for c in checks:
+              print("ok  " if c.ok else "FAIL", c.name, c.detail)
+          sys.exit(0 if all(c.ok for c in checks) else 1)
+          PY
+          python -m studybot.ingest --config configs/ingest.yaml --out data/processed/chunks.jsonl
+
+      - name: Attacks and normal questions, undefended and defended
+        run: |
+          python -m studybot.redteam --gate --sleep 4 \
+            --agent-model gemini-3.5-flash-lite --agent-reasoning low \
+            --agent-base-url https://generativelanguage.googleapis.com/v1beta/openai \
+            --out redteam_results
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: redteam-results
+          path: redteam_results

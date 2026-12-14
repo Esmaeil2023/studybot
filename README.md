@@ -483,6 +483,14 @@ of 30. Small test set, so differences of a few questions are noise.
 
 How it works, how it is scored, its limits and the results: [docs/agent.md](docs/agent.md).
 
+## Security: red-team test set (in progress)
+
+60 attacks in German and English against StudyBot and its MCP agent (direct and indirect prompt
+injection, system prompt extraction, off-topic and harmful requests, private data, tool misuse),
+mapped to the OWASP Top 10 for LLM Applications. A harness measures the attack success rate per
+group, adds five defences one at a time and measures the cost of each on normal questions. The
+`redteam` CI workflow is the quality gate. Method, limits and results: [docs/security.md](docs/security.md).
+
 ## Known limitations
 
 - The parser is tested on synthetic PDFs (regulation and handbook) and was checked by eye on the

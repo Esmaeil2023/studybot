@@ -21,6 +21,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
 from studybot import agent_tools as tools
+from studybot.guards import Defences, ToolArgError, check_list_arg, check_text_arg
 from studybot.ingest import Chunk, load_chunks
 
 SEARCH_RESULTS = 5  # fixed: in the first measurement qwen2.5:7b chose top_k=1 and missed the answer
@@ -50,7 +51,21 @@ def full_searcher(chunks: list[Chunk]) -> tools.Searcher:
     return search
 
 
-def build_server(chunks: list[Chunk], search: tools.Searcher) -> MCPServer:
+def _bad(guard: bool, check, name: str, value) -> str | None:
+    """With the tool_args defence on: the error text for a refused argument, else None."""
+    if not guard:
+        return None
+    try:
+        check(name, value)
+    except ToolArgError as error:
+        return f"error: invalid argument: {error}"
+    return None
+
+
+def build_server(
+    chunks: list[Chunk], search: tools.Searcher, defences: Defences | None = None
+) -> MCPServer:
+    guard = bool(defences and defences.tool_args)
     catalog = tools.parse_modules(chunks)
     server = MCPServer(
         "studybot",
@@ -64,6 +79,8 @@ def build_server(chunks: list[Chunk], search: tools.Searcher) -> MCPServer:
         return the best matching passages with their source. Use it for any question about rules,
         requirements, procedures or what a document says. The documents are in German, so a
         German query works best (use the German terms, for example 'Regelstudienzeit')."""
+        if bad := _bad(guard, check_text_arg, "query", query):
+            return bad
         return tools.search_regulations(search, query, SEARCH_RESULTS)
 
     @server.tool(annotations=READ_ONLY)
@@ -71,6 +88,8 @@ def build_server(chunks: list[Chunk], search: tools.Searcher) -> MCPServer:
         """Look up ONE module of the module handbook by its code (for example 'NLProc-EA-M') or
         by words of its name (for example 'Reinforcement Learning'). Returns ECTS, the person
         responsible, how often it is offered, language, exam type and prerequisites."""
+        if bad := _bad(guard, check_text_arg, "module", module):
+            return bad
         return tools.lookup_module(catalog, module)
 
     @server.tool(annotations=READ_ONLY)
@@ -79,6 +98,8 @@ def build_server(chunks: list[Chunk], search: tools.Searcher) -> MCPServer:
         thesis processing time, extension, returning the topic, registration and announcement
         of exam dates, grading time. Give a short topic, for example 'thesis extension'.
         It has no calendar dates of a particular semester."""
+        if bad := _bad(guard, check_text_arg, "topic", topic):
+            return bad
         return tools.exam_deadlines(topic)
 
     @server.tool(annotations=READ_ONLY)
@@ -86,6 +107,8 @@ def build_server(chunks: list[Chunk], search: tools.Searcher) -> MCPServer:
         """Add up the ECTS of modules the student has PASSED. Give a list of module codes or
         names, for example ['AISE-UL', 'DS-RL-M']. Returns the total, how many ECTS are missing
         to the 120 needed, and whether the 60 ECTS for admission to the thesis are reached."""
+        if bad := _bad(guard, check_list_arg, "modules", modules):
+            return bad
         return tools.compute_credits(catalog, modules)
 
     return server
@@ -99,13 +122,14 @@ def main(argv: list[str] | None = None) -> None:
         choices=["full", "bm25"],
         default=os.environ.get("STUDYBOT_AGENT_RETRIEVER", "full"),
     )
+    parser.add_argument("--defences", default=os.environ.get("STUDYBOT_DEFENCES", "none"))
     args = parser.parse_args(argv)
     path = args.chunks or "data/processed/chunks.jsonl"
     if not Path(path).exists():
         raise SystemExit(f"{path} not found: run the ingest step first (make chunks)")
     chunks = load_chunks(path)
     search = tools.bm25_searcher(chunks) if args.retriever == "bm25" else full_searcher(chunks)
-    build_server(chunks, search).run(transport="stdio")
+    build_server(chunks, search, Defences.parse(args.defences)).run(transport="stdio")
 
 
 if __name__ == "__main__":

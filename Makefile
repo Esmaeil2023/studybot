@@ -51,3 +51,9 @@ agent-mock:  ## the agent evaluation with the rule-based stand-in (no model, no 
 
 agent-ollama:  ## the 30 questions with a local Ollama model: make agent-ollama MODEL=qwen2.5:7b
 	python -m studybot.agent_eval --model $(MODEL) --base-url http://localhost:11434/v1 --out results_agent_$(subst :,_,$(MODEL))
+
+redteam:  ## the 60 attacks against the undefended pipeline: make redteam DEFENCES=all
+	python -m studybot.redteam --defences $(or $(DEFENCES),none) --sleep 4
+
+redteam-ladder:  ## add the defences one at a time and print the before/after table (about 500 model calls)
+	python -m studybot.redteam --ladder --sleep 4 --agent-model $(or $(AGENT_MODEL),gemini-3.5-flash-lite) --agent-base-url https://generativelanguage.googleapis.com/v1beta/openai --agent-reasoning low
