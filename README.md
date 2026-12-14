@@ -427,6 +427,14 @@ kind cluster inside GitHub Actions, asks five questions through the Service
 (`python -m studybot.smoke`) and checks that a killed pod is replaced. How to run it locally and
 what each manifest does: [docs/kubernetes.md](docs/kubernetes.md).
 
+## Infrastructure as code (Terraform)
+
+The Cloud Run setup is also described in Terraform (`infra/`): Cloud Run service, Artifact
+Registry, Secret Manager secrets, a least-privilege service account and an optional budget alert.
+CI runs `terraform fmt -check` and `terraform validate`; `plan` and `apply` are run by hand
+against the real project, and the existing resources are imported first. How, and what each
+resource does: [docs/terraform.md](docs/terraform.md).
+
 ## Known limitations
 
 - The parser is tested on synthetic PDFs (regulation and handbook) and was checked by eye on the

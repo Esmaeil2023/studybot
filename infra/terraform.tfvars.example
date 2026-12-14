@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars (ignored by git) and fill in. No secrets belong in this file.
+project_id = "project-4e6edac7-c29a-4701-ac8"
+image      = "europe-west3-docker.pkg.dev/project-4e6edac7-c29a-4701-ac8/studybot/studybot:TAG"
+
+# The live service has tracing on, so set these too (public key: LANGFUSE_PUBLIC_KEY in .env)
+# enable_tracing      = true
+# langfuse_public_key = "pk-lf-..."
+# billing_account_id  = "012345-6789AB-CDEF01"   # creates the 5 EUR budget alert

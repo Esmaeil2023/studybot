@@ -1,0 +1,7 @@
+# Terraform: local state can contain resource details, and real values live in terraform.tfvars
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+terraform.tfvars
+*.auto.tfvars
