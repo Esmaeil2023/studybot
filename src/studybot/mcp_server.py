@@ -23,6 +23,7 @@ from mcp.types import ToolAnnotations
 from studybot import agent_tools as tools
 from studybot.ingest import Chunk, load_chunks
 
+SEARCH_RESULTS = 5  # fixed: in the first measurement qwen2.5:7b chose top_k=1 and missed the answer
 READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True)
 
 
@@ -58,12 +59,12 @@ def build_server(chunks: list[Chunk], search: tools.Searcher) -> MCPServer:
     )
 
     @server.tool(annotations=READ_ONLY)
-    def search_regulations(query: str, top_k: int = 4) -> str:
+    def search_regulations(query: str) -> str:
         """Search the official regulations (StuFPO ISSS, APO WiAI) and the module handbook and
         return the best matching passages with their source. Use it for any question about rules,
         requirements, procedures or what a document says. The documents are in German, so a
         German query works best (use the German terms, for example 'Regelstudienzeit')."""
-        return tools.search_regulations(search, query, top_k)
+        return tools.search_regulations(search, query, SEARCH_RESULTS)
 
     @server.tool(annotations=READ_ONLY)
     def lookup_module(module: str) -> str:

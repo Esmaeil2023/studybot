@@ -296,3 +296,30 @@ def test_offline_evaluation_runs_end_to_end(tmp_path):
 
 def test_make_model_picks_the_offline_stand_in():
     assert make_model("mock-rules").name == "mock-rules"
+
+
+def test_gemini_thought_signature_goes_back_with_the_call(chunks_file):
+    """Gemini 3 answers 400 if the signature it attached to a tool call is not sent back."""
+    seen = []
+
+    class Spy(ScriptedModel):
+        def chat(self, messages, tools):
+            seen.append(json.loads(json.dumps(messages)))
+            return super().chat(messages, tools)
+
+    sig = {"google": {"thought_signature": "abc"}}
+    call = {
+        "id": "1",
+        "name": "exam_deadlines",
+        "arguments": {"topic": "thesis"},
+        "extra_content": sig,
+    }
+    model = Spy([ModelReply("", [call]), ModelReply("done")])
+
+    async def go():
+        async with open_session(chunks_file, "bm25") as session:
+            return await run_agent("q", session, model)
+
+    run(go())
+    assistant = [m for m in seen[1] if m["role"] == "assistant"][0]
+    assert assistant["tool_calls"][0]["extra_content"] == sig

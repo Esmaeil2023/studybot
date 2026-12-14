@@ -1,22 +1,22 @@
 {
   "n": 30,
-  "tool_choice": 26,
-  "answer_correct": 25,
-  "both": 22,
+  "tool_choice": 25,
+  "answer_correct": 26,
+  "both": 23,
   "errors": 0,
-  "mean_model_calls": 2.07,
-  "median_seconds": 12.5,
-  "p90_seconds": 30.1,
+  "mean_model_calls": 1.73,
+  "median_seconds": 10.3,
+  "p90_seconds": 27.6,
   "by_kind": {
     "one tool": {
       "n": 20,
-      "tool_choice": 18,
+      "tool_choice": 16,
       "answer_correct": 16
     },
     "two tools": {
       "n": 5,
-      "tool_choice": 3,
-      "answer_correct": 4
+      "tool_choice": 4,
+      "answer_correct": 5
     },
     "no tool": {
       "n": 5,
