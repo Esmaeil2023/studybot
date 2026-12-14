@@ -1,0 +1,109 @@
+"""StudyBot as an MCP server: the four tools of agent_tools.py, offered over the Model Context
+Protocol (official Python SDK, stdio transport).
+
+    python -m studybot.mcp_server                    hybrid retriever (needs the models, ~2 GB)
+    python -m studybot.mcp_server --retriever bm25   keyword search only: instant start, for CI
+
+Any MCP client can use it (the agent in agent.py, Claude Desktop, an IDE). Every tool is marked
+read-only (readOnlyHint), which is what the agent's confirmation step looks at.
+
+stdout belongs to the protocol: nothing in here may print to it.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+from pathlib import Path
+from types import SimpleNamespace
+
+from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
+
+from studybot import agent_tools as tools
+from studybot.ingest import Chunk, load_chunks
+
+READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True)
+
+
+def full_searcher(chunks: list[Chunk]) -> tools.Searcher:
+    """The StudyBot retriever: dense search (+ German translation of English queries) and the
+    cross-encoder reranker. The same pipeline that answers on the API."""
+    from studybot.answer import build_retriever
+
+    settings = SimpleNamespace(
+        model="intfloat/multilingual-e5-base",
+        reranker_model="BAAI/bge-reranker-v2-m3",
+        candidates=20,
+        cache_dir=os.environ.get("STUDYBOT_CACHE_DIR", "indexes"),
+        translations=os.environ.get("STUDYBOT_TRANSLATIONS", "data/cache/query_translations.json"),
+        no_translate=False,
+    )
+    retrieve = build_retriever(chunks, settings)
+    by_id = {c.chunk_id: c for c in chunks}
+
+    def search(query: str, k: int) -> list[Chunk]:
+        return [by_id[cid] for cid in retrieve(query, k)]
+
+    return search
+
+
+def build_server(chunks: list[Chunk], search: tools.Searcher) -> MCPServer:
+    catalog = tools.parse_modules(chunks)
+    server = MCPServer(
+        "studybot",
+        instructions="Questions about the Master International Software Systems Science at the "
+        "University of Bamberg: regulations, modules, deadlines, credits.",
+    )
+
+    @server.tool(annotations=READ_ONLY)
+    def search_regulations(query: str, top_k: int = 4) -> str:
+        """Search the official regulations (StuFPO ISSS, APO WiAI) and the module handbook and
+        return the best matching passages with their source. Use it for any question about rules,
+        requirements, procedures or what a document says. Query in German or English."""
+        return tools.search_regulations(search, query, top_k)
+
+    @server.tool(annotations=READ_ONLY)
+    def lookup_module(module: str) -> str:
+        """Look up ONE module of the module handbook by its code (for example 'NLProc-EA-M') or
+        by words of its name (for example 'Reinforcement Learning'). Returns ECTS, the person
+        responsible, how often it is offered, language, exam type and prerequisites."""
+        return tools.lookup_module(catalog, module)
+
+    @server.tool(annotations=READ_ONLY)
+    def exam_deadlines(topic: str) -> str:
+        """Time limits and periods stated in the regulations for exams and the master's thesis:
+        thesis processing time, extension, returning the topic, registration and announcement
+        of exam dates, grading time. Give a short topic, for example 'thesis extension'.
+        It has no calendar dates of a particular semester."""
+        return tools.exam_deadlines(topic)
+
+    @server.tool(annotations=READ_ONLY)
+    def compute_credits(modules: list[str]) -> str:
+        """Add up the ECTS of modules the student has PASSED. Give a list of module codes or
+        names, for example ['AISE-UL', 'DS-RL-M']. Returns the total, how many ECTS are missing
+        to the 120 needed, and whether the 60 ECTS for admission to the thesis are reached."""
+        return tools.compute_credits(catalog, modules)
+
+    return server
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--chunks", default=os.environ.get("STUDYBOT_CHUNKS", ""))
+    parser.add_argument(
+        "--retriever",
+        choices=["full", "bm25"],
+        default=os.environ.get("STUDYBOT_AGENT_RETRIEVER", "full"),
+    )
+    args = parser.parse_args(argv)
+    path = args.chunks or "data/processed/chunks.jsonl"
+    if not Path(path).exists():
+        raise SystemExit(f"{path} not found: run the ingest step first (make chunks)")
+    chunks = load_chunks(path)
+    search = tools.bm25_searcher(chunks) if args.retriever == "bm25" else full_searcher(chunks)
+    build_server(chunks, search).run(transport="stdio")
+
+
+if __name__ == "__main__":
+    main()

@@ -462,6 +462,23 @@ CI runs `terraform fmt -check` and `terraform validate`; `plan` and `apply` are 
 against the real project, and the existing resources are imported first. How, and what each
 resource does: [docs/terraform.md](docs/terraform.md).
 
+## MCP agent with four tools (local model or Gemini)
+
+An agent in which a language model chooses which tools to call: `search_regulations` (the
+StudyBot retriever), `lookup_module`, `exam_deadlines` and `compute_credits`, offered by an MCP
+server (official Python SDK) and used by a small agent loop. It runs on a local Ollama model or on
+Gemini through the same code, asks for confirmation before any tool that could change data (all
+four are read-only), and is measured on 30 questions: tool-choice accuracy, answer correctness,
+steps and latency. CI runs the whole pipeline offline with a rule-based stand-in for the model.
+
+```bash
+python -m studybot.agent "Who is responsible for Reinforcement Learning?" \
+    --model qwen2.5:7b --base-url http://localhost:11434/v1
+make agent-ollama MODEL=qwen2.5:7b
+```
+
+How it works, how it is scored, its limits and the results: [docs/agent.md](docs/agent.md).
+
 ## Known limitations
 
 - The parser is tested on synthetic PDFs (regulation and handbook) and was checked by eye on the

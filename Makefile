@@ -45,3 +45,9 @@ k8s-smoke:  ## five questions through a port-forward to the Service
 
 k8s-down:  ## delete the cluster and everything in it
 	kind delete cluster --name $(K8S_CLUSTER)
+
+agent-mock:  ## the agent evaluation with the rule-based stand-in (no model, no network)
+	python -m studybot.agent_eval --model mock-rules --retriever bm25
+
+agent-ollama:  ## the 30 questions with a local Ollama model: make agent-ollama MODEL=qwen2.5:7b
+	python -m studybot.agent_eval --model $(MODEL) --base-url http://localhost:11434/v1 --out results_agent_$(subst :,_,$(MODEL))
