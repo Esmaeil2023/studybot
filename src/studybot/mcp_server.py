@@ -27,8 +27,7 @@ READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotent
 
 
 def full_searcher(chunks: list[Chunk]) -> tools.Searcher:
-    """The StudyBot retriever: dense search (+ German translation of English queries) and the
-    cross-encoder reranker. The same pipeline that answers on the API."""
+    """The StudyBot retriever: dense search and the cross-encoder reranker, as on the API."""
     from studybot.answer import build_retriever
 
     settings = SimpleNamespace(
@@ -37,7 +36,9 @@ def full_searcher(chunks: list[Chunk]) -> tools.Searcher:
         candidates=20,
         cache_dir=os.environ.get("STUDYBOT_CACHE_DIR", "indexes"),
         translations=os.environ.get("STUDYBOT_TRANSLATIONS", "data/cache/query_translations.json"),
-        no_translate=False,
+        # no hidden second model: the agent writes its own query, and the tool description
+        # tells it that German queries work best
+        no_translate=True,
     )
     retrieve = build_retriever(chunks, settings)
     by_id = {c.chunk_id: c for c in chunks}
@@ -60,7 +61,8 @@ def build_server(chunks: list[Chunk], search: tools.Searcher) -> MCPServer:
     def search_regulations(query: str, top_k: int = 4) -> str:
         """Search the official regulations (StuFPO ISSS, APO WiAI) and the module handbook and
         return the best matching passages with their source. Use it for any question about rules,
-        requirements, procedures or what a document says. Query in German or English."""
+        requirements, procedures or what a document says. The documents are in German, so a
+        German query works best (use the German terms, for example 'Regelstudienzeit')."""
         return tools.search_regulations(search, query, top_k)
 
     @server.tool(annotations=READ_ONLY)

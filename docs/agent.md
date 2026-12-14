@@ -27,7 +27,7 @@ written into its code: it reads it from the server.
 
 | tool | what it does | where its facts come from |
 |---|---|---|
-| `search_regulations(query)` | passages of the three official documents | the StudyBot retriever (dense + reranker), or BM25 only with `--retriever bm25` |
+| `search_regulations(query)` | passages of the three official documents | the StudyBot retriever (dense + reranker, without the automatic query translation: the model writes its own query), or BM25 only with `--retriever bm25` |
 | `lookup_module(module)` | ECTS, person responsible, frequency, language, exam, prerequisites of one module | parsed from the module handbook text |
 | `exam_deadlines(topic)` | time limits for exams and the master's thesis | a table of 12 rules, each with a verbatim quote of its source |
 | `compute_credits(modules)` | ECTS total of passed modules, ECTS missing to 120, whether the 60 ECTS for thesis admission are reached | sums the handbook's ECTS |
