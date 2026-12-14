@@ -1,0 +1,88 @@
+# Default settings for the chart. Override one with `--set key=value` or a file with `-f`.
+
+# How many copies (pods) of the service run. Each one loads both models (about 3.5 GB of RAM).
+replicaCount: 1
+
+image:
+  repository: studybot
+  tag: local            # not "latest": with "latest" Kubernetes tries to pull from the internet
+  pullPolicy: IfNotPresent   # use the image already loaded into the cluster (kind load)
+
+service:
+  type: ClusterIP       # reachable only inside the cluster; we use kubectl port-forward
+  port: 80              # the Service's port; it forwards to containerPort
+
+containerPort: 8080     # uvicorn listens here (the Dockerfile reads $PORT)
+
+# Settings that are NOT secret. They go into a ConfigMap and become environment variables.
+config:
+  STUDYBOT_PROVIDER: openai
+  STUDYBOT_LLM_BASE_URL: https://generativelanguage.googleapis.com/v1beta/openai
+  STUDYBOT_LLM: gemini-3.5-flash-lite
+  STUDYBOT_LLM_REASONING: low
+  STUDYBOT_RATE: "20"
+
+# Secret settings (the model key, optional Langfuse keys). Every key in the Secret becomes an
+# environment variable. By default the chart does NOT create it: you create it yourself with
+#   kubectl create secret generic studybot-keys --from-literal=LLM_API_KEY=...
+# so the key never sits in a values file, in git or in Helm's release history.
+secret:
+  name: studybot-keys
+  create: false         # true: the chart creates it from `values` below (for quick tests only)
+  values: {}
+
+# requests: what the scheduler reserves for a pod (it only starts where this fits).
+# limits: the ceiling. Above the memory limit the container is killed (OOMKilled); above the
+# CPU limit it is slowed down (throttled), not killed.
+# Measured on a laptop cluster (10 CPUs, no GPU): one question takes about 57 s with a limit of
+# 2 CPUs and about 26 s with 4, because the search model and the reranker run on the CPU only.
+resources:
+  requests:
+    cpu: "1"
+    memory: 3Gi
+  limits:
+    cpu: "4"
+    memory: 4Gi
+
+# Health checks, all on GET /health. uvicorn only opens the port after both models are loaded,
+# so /health answering means "ready".
+probes:
+  startup:              # gives the slow start-up time; the other probes wait for it
+    periodSeconds: 5
+    failureThreshold: 60      # 60 x 5 s = up to 5 minutes to load the models
+  readiness:            # failing: the pod gets no traffic from the Service (it stays alive)
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  liveness:             # failing: Kubernetes restarts the container
+    periodSeconds: 20
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+# How a new version replaces the old one. maxSurge 0 + maxUnavailable 1: stop the old pod first,
+# then start the new one. The service is down for about a minute during an upgrade, but it never
+# needs room for two pods at once (each one asks for 3 GiB, more than a laptop cluster has spare).
+# On a bigger cluster use maxSurge 1 + maxUnavailable 0 for upgrades without downtime.
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 0
+    maxUnavailable: 1
+
+# Optional: add pods when CPU is high. Needs metrics-server in the cluster (kind has none by
+# default). When on, it decides the number of pods and replicaCount is ignored.
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 2
+  targetCPUUtilizationPercentage: 80
+
+# The image runs as the user "app" (uid 1000), never as root.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]

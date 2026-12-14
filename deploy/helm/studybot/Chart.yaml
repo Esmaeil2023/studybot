@@ -1,0 +1,8 @@
+# A Helm chart is a package of Kubernetes manifests with placeholders. `values.yaml` fills the
+# placeholders; `helm install` renders the templates and sends the result to the cluster.
+apiVersion: v2
+name: studybot
+description: StudyBot, a bilingual RAG service over Bamberg study regulations (FastAPI)
+type: application
+version: 0.1.0        # version of this chart
+appVersion: "1.0"     # version of the app inside the image

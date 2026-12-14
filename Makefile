@@ -1,6 +1,6 @@
 PYTHON ?= python
 
-.PHONY: chunks inspect test lint check-sources
+.PHONY: chunks inspect test lint check-sources k8s-cluster k8s-image k8s-secret k8s-install k8s-smoke k8s-down
 
 chunks:  ## PDFs in data/raw -> data/processed/chunks.jsonl
 	$(PYTHON) -m studybot.ingest --config configs/ingest.yaml --out data/processed/chunks.jsonl
@@ -19,3 +19,29 @@ lint:
 
 evalset:
 	python -m studybot.evalset --review data/eval/review.md
+
+# ---- Kubernetes on the laptop (kind + Helm), see docs/kubernetes.md
+K8S_CLUSTER ?= studybot
+
+k8s-cluster:  ## a one-node Kubernetes cluster inside Docker
+	kind create cluster --name $(K8S_CLUSTER)
+
+k8s-image:  ## build the image and copy it into the cluster
+	docker build -t studybot:local .
+	kind load docker-image studybot:local --name $(K8S_CLUSTER)
+
+k8s-secret:  ## the Gemini key from .env -> Kubernetes Secret studybot-keys (never into a file)
+	@kubectl create secret generic studybot-keys \
+	  --from-literal=LLM_API_KEY="$$(grep -E '^STUDYBOT_LLM_API_KEY=' .env | cut -d= -f2- | tr -d "\"' ")" \
+	  --dry-run=client -o yaml | kubectl apply -f -
+
+k8s-install:  ## install or upgrade the chart and wait until the pod is ready
+	helm upgrade --install studybot deploy/helm/studybot --wait --timeout 10m
+
+k8s-smoke:  ## five questions through a port-forward to the Service
+	@kubectl port-forward svc/studybot 8080:80 >/tmp/studybot-port-forward.log 2>&1 & pid=$$!; \
+	PYTHONPATH=src $(PYTHON) -m studybot.smoke --url http://localhost:8080; status=$$?; \
+	kill $$pid; exit $$status
+
+k8s-down:  ## delete the cluster and everything in it
+	kind delete cluster --name $(K8S_CLUSTER)

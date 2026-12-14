@@ -1,0 +1,17 @@
+# A Service is a stable name and address in front of the pods. Pods come and go (and get new
+# IP addresses); the Service finds the current ones by their labels and only sends traffic to
+# pods whose readiness probe passes.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "studybot.fullname" . }}
+  labels:
+    {{- include "studybot.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  selector:
+    {{- include "studybot.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: http
