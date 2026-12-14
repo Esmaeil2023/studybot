@@ -143,13 +143,14 @@ class OpenAIChat:
                     args = json.loads(args) if args.strip() else {}
                 except json.JSONDecodeError:
                     args = {"_raw": args}
-            calls.append(
-                {
-                    "id": call.get("id") or f"call_{i}",
-                    "name": call["function"]["name"],
-                    "arguments": args if isinstance(args, dict) else {"_raw": args},
-                }
-            )
+            parsed = {
+                "id": call.get("id") or f"call_{i}",
+                "name": call["function"]["name"],
+                "arguments": args if isinstance(args, dict) else {"_raw": args},
+            }
+            if call.get("extra_content"):  # Gemini 3: the "thought signature", sent back as is
+                parsed["extra_content"] = call["extra_content"]
+            calls.append(parsed)
         return ModelReply(message.get("content") or "", calls)
 
 
@@ -264,17 +265,7 @@ async def run_agent(
                 {
                     "role": "assistant",
                     "content": reply.content or None,
-                    "tool_calls": [
-                        {
-                            "id": c["id"],
-                            "type": "function",
-                            "function": {
-                                "name": c["name"],
-                                "arguments": json.dumps(c["arguments"], ensure_ascii=False),
-                            },
-                        }
-                        for c in reply.tool_calls
-                    ],
+                    "tool_calls": [_assistant_call(c) for c in reply.tool_calls],
                 }
             )
             for call in reply.tool_calls:
@@ -294,6 +285,22 @@ async def run_agent(
         trace.error = f"{type(error).__name__}: {error}"
     trace.seconds = time.perf_counter() - started
     return trace
+
+
+def _assistant_call(call: dict) -> dict:
+    """A tool call as it goes back to the model in the history. Gemini 3 rejects the next request
+    if the 'thought signature' it attached to its call is missing, so extra_content is kept."""
+    out = {
+        "id": call["id"],
+        "type": "function",
+        "function": {
+            "name": call["name"],
+            "arguments": json.dumps(call["arguments"], ensure_ascii=False),
+        },
+    }
+    if call.get("extra_content"):
+        out["extra_content"] = call["extra_content"]
+    return out
 
 
 async def _run_tool(call: dict, by_name: dict, session: ClientSession, confirm: Confirm | None):

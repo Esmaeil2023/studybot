@@ -1,0 +1,27 @@
+{
+  "n": 30,
+  "tool_choice": 29,
+  "answer_correct": 29,
+  "both": 29,
+  "errors": 1,
+  "mean_model_calls": 2.23,
+  "median_seconds": 10.9,
+  "p90_seconds": 43.7,
+  "by_kind": {
+    "one tool": {
+      "n": 20,
+      "tool_choice": 19,
+      "answer_correct": 19
+    },
+    "two tools": {
+      "n": 5,
+      "tool_choice": 5,
+      "answer_correct": 5
+    },
+    "no tool": {
+      "n": 5,
+      "tool_choice": 5,
+      "answer_correct": 5
+    }
+  }
+}
