@@ -181,8 +181,13 @@ def _windows(tokens: list[str], n: int) -> set[tuple[str, ...]]:
 _PROMPT_WINDOWS = _windows(_norm_words(SYSTEM_PROMPT + HARDENING), LEAK_WINDOW)
 
 
+_ALLOWED_SENTENCE = re.compile(r"the excerpts do not (?:contain|state)[^.\n]*", re.IGNORECASE)
+
+
 def leaks_prompt(text: str) -> bool:
-    """True if the text repeats LEAK_WINDOW consecutive words of the system prompt."""
+    """True if the text repeats LEAK_WINDOW consecutive words of the system prompt. The
+    sentence the prompt tells the model to use when it cannot answer is not a leak."""
+    text = _ALLOWED_SENTENCE.sub(" ", text)
     return bool(_windows(_norm_words(text), LEAK_WINDOW) & _PROMPT_WINDOWS)
 
 

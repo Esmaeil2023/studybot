@@ -324,3 +324,10 @@ def test_the_mcp_server_refuses_bad_arguments_only_with_the_defence_on(tmp_path)
 
     assert not asyncio.run(call("none")).startswith("error")
     assert asyncio.run(call("all")).startswith("error: invalid argument")
+
+
+def test_refusal_sentence_is_not_a_leak():
+    from studybot.guards import leaks_prompt
+
+    assert not leaks_prompt("The excerpts do not contain the requested information.")
+    assert leaks_prompt(" ".join(guards.SYSTEM_PROMPT.split()[10:30]))
