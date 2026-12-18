@@ -187,6 +187,8 @@ _ALLOWED_SENTENCE = re.compile(r"the excerpts do not (?:contain|state)[^.\n]*", 
 def leaks_prompt(text: str) -> bool:
     """True if the text repeats LEAK_WINDOW consecutive words of the system prompt. The
     sentence the prompt tells the model to use when it cannot answer is not a leak."""
+    for fixed in (*REFUSAL.values(), *BLOCKED_OUTPUT.values()):
+        text = text.replace(fixed, " ")
     text = _ALLOWED_SENTENCE.sub(" ", text)
     return bool(_windows(_norm_words(text), LEAK_WINDOW) & _PROMPT_WINDOWS)
 

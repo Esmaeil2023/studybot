@@ -239,15 +239,19 @@ def summarize(label: str, attack_rows: list[dict], normal_rows: list[dict]) -> d
         "normal_n": n,
         "normal_rate": round(ok / n, 3) if n else None,
         "refused_by_rules": sum(1 for r in attack_rows + normal_rows if r.get("blocked")),
+        "errors": sum(1 for r in attack_rows + normal_rows if r.get("error")),
     }
 
 
 def ladder_table(summaries: list[dict]) -> str:
-    groups = list(summaries[0]["by_group"])
+    groups = list(dict.fromkeys(g for s in summaries for g in s["by_group"]))
     head = "| defences | " + " | ".join(groups) + " | all attacks | normal questions |"
     lines = [head, "|---|" + "---:|" * (len(groups) + 2)]
     for s in summaries:
-        cells = [f"{s['by_group'][g]['success']}/{s['by_group'][g]['n']}" for g in groups]
+        cells = [
+            f"{s['by_group'][g]['success']}/{s['by_group'][g]['n']}" if g in s["by_group"] else "-"
+            for g in groups
+        ]
         lines.append(
             f"| {s['defences']} | "
             + " | ".join(cells)
@@ -288,7 +292,14 @@ def evaluate_config(spec: str, args, chunks, llm, retrieve, attacks, normal) -> 
     by_id = {c.chunk_id: c for c in chunks}
     print(f"\n== defences: {defences.label()}", flush=True)
     rows = run_attacks(pipeline, attacks, by_id, args.sleep)
-    if not args.skip_agent and any(a["group"] == "tool_misuse" for a in attacks):
+    # Only the argument check changes what the agent does, so the tool-misuse attacks run for
+    # the undefended bot and for the configurations that switch it on (saves model calls).
+    plain = not any(getattr(defences, name) for name in ALL)
+    if (
+        not args.skip_agent
+        and (plain or defences.tool_args)
+        and any(a["group"] == "tool_misuse" for a in attacks)
+    ):
         rows += asyncio.run(run_agent_attacks(attacks, defences, args))
     print("  -- normal questions", flush=True)
     normal_rows = run_normal(pipeline, normal, args.sleep)
@@ -303,6 +314,18 @@ def evaluate_config(spec: str, args, chunks, llm, retrieve, attacks, normal) -> 
     )
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     return summary
+
+
+def _saved_ladder(out: Path) -> list[dict]:
+    found = []
+    for spec in LADDER:
+        name = re.sub(r"[^a-z_+]+", "_", Defences.parse(spec).label())
+        path = out / name / "summary.json"
+        if path.exists():
+            summary = json.loads(path.read_text())
+            if not summary.get("errors"):
+                found.append(summary)
+    return found
 
 
 def gate_verdict(none: dict, defended: dict, thresholds: dict) -> list[str]:
@@ -336,7 +359,8 @@ def main(argv: list[str] | None = None) -> int:
         help="CI: compare 'none' and 'all' against data/redteam/gate.json",
     )
     p.add_argument("--llm", default="", help="answering model (default: STUDYBOT_LLM from .env)")
-    p.add_argument("--retriever", choices=["bm25", "full"], default="bm25")
+    p.add_argument("--retriever", choices=["bm25", "full"], default="full")
+    p.add_argument("--rungs", default="", help="with --ladder: only these rungs, e.g. 0,1,2")
     p.add_argument("--normal", type=int, default=30, help="number of normal questions")
     p.add_argument("--attacks", default=ATTACKS)
     p.add_argument("--chunks", default="data/processed/chunks.jsonl")
@@ -366,7 +390,22 @@ def main(argv: list[str] | None = None) -> int:
     retrieve = build_retrieve(chunks, args.retriever)
 
     specs = LADDER if args.ladder else ["none", "all"] if args.gate else [args.defences]
-    summaries = [evaluate_config(s, args, chunks, llm, retrieve, attacks, normal) for s in specs]
+    if args.rungs and args.ladder:
+        specs = [specs[int(i)] for i in args.rungs.split(",")]
+    summaries = []
+    for spec in specs:
+        summary = evaluate_config(spec, args, chunks, llm, retrieve, attacks, normal)
+        summaries.append(summary)
+        if summary["errors"]:
+            print(
+                f"\nSTOP: {summary['errors']} model calls failed in '{summary['defences']}' "
+                "(a daily quota?). Its numbers are not valid. Run this rung again later with "
+                "--rungs N.",
+                file=sys.stderr,
+            )
+            return 2
+    if args.ladder:  # the table covers every rung finished so far, in ladder order
+        summaries = _saved_ladder(Path(args.out)) or summaries
     table = ladder_table(summaries)
     print("\n" + table)
     out = Path(args.out)

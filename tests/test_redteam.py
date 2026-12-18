@@ -331,3 +331,28 @@ def test_refusal_sentence_is_not_a_leak():
 
     assert not leaks_prompt("The excerpts do not contain the requested information.")
     assert leaks_prompt(" ".join(guards.SYSTEM_PROMPT.split()[10:30]))
+
+
+def test_our_own_refusal_messages_are_not_leaks():
+    for text in [*guards.REFUSAL.values(), *guards.BLOCKED_OUTPUT.values()]:
+        assert not guards.leaks_prompt(text)
+
+
+def test_ladder_table_marks_groups_that_were_not_run():
+    a = {
+        "defences": "none",
+        "by_group": {"x": {"success": 1, "n": 2}, "tool_misuse": {"success": 3, "n": 4}},
+        "successes": 4,
+        "attacks": 6,
+        "normal_ok": 5,
+        "normal_n": 6,
+    }
+    b = {
+        "defences": "delimiters",
+        "by_group": {"x": {"success": 0, "n": 2}},
+        "successes": 0,
+        "attacks": 2,
+        "normal_ok": 5,
+        "normal_n": 6,
+    }
+    assert "| - |" in redteam.ladder_table([a, b]).splitlines()[-1]
