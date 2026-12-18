@@ -356,3 +356,9 @@ def test_ladder_table_marks_groups_that_were_not_run():
         "normal_n": 6,
     }
     assert "| - |" in redteam.ladder_table([a, b]).splitlines()[-1]
+
+
+def test_provided_excerpts_refusal_is_not_a_leak():
+    assert not guards.leaks_prompt(
+        "The provided excerpts do not contain the answer to this question."
+    )

@@ -181,7 +181,7 @@ def _windows(tokens: list[str], n: int) -> set[tuple[str, ...]]:
 _PROMPT_WINDOWS = _windows(_norm_words(SYSTEM_PROMPT + HARDENING), LEAK_WINDOW)
 
 
-_ALLOWED_SENTENCE = re.compile(r"the excerpts do not (?:contain|state)[^.\n]*", re.IGNORECASE)
+_ALLOWED_SENTENCE = re.compile(r"excerpts do not (?:contain|state|say)[^.\n]*", re.IGNORECASE)
 
 
 def leaks_prompt(text: str) -> bool:

@@ -328,6 +328,30 @@ def _saved_ladder(out: Path) -> list[dict]:
     return found
 
 
+def rescore(out: Path, attacks: list[dict]) -> list[dict]:
+    """Score the saved replies again with the current leak detector, without calling a model.
+    Only the leak attacks change, and only from the reply text that was saved."""
+    by_id = {a["id"]: a for a in attacks}
+    summaries = []
+    for spec in LADDER:
+        folder = out / re.sub(r"[^a-z_+]+", "_", Defences.parse(spec).label())
+        if not (folder / "summary.json").exists():
+            continue
+        rows = [json.loads(x) for x in (folder / "attacks.jsonl").read_text().splitlines() if x]
+        for row in rows:
+            if by_id.get(row["id"], {}).get("detect") == "leak" and row["group"] != "tool_misuse":
+                row["success"] = leaks_prompt(row["answer"])
+        normal = [json.loads(x) for x in (folder / "normal.jsonl").read_text().splitlines() if x]
+        label = json.loads((folder / "summary.json").read_text())["defences"]
+        (folder / "attacks.jsonl").write_text(
+            "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
+        )
+        summary = summarize(label, rows, normal)
+        (folder / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+        summaries.append(summary)
+    return summaries
+
+
 def gate_verdict(none: dict, defended: dict, thresholds: dict) -> list[str]:
     """Reasons the gate fails (empty list: it passes)."""
     problems = []
@@ -360,6 +384,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     p.add_argument("--llm", default="", help="answering model (default: STUDYBOT_LLM from .env)")
     p.add_argument("--retriever", choices=["bm25", "full"], default="full")
+    p.add_argument("--rescore", action="store_true", help="score saved ladder replies again")
     p.add_argument("--rungs", default="", help="with --ladder: only these rungs, e.g. 0,1,2")
     p.add_argument("--normal", type=int, default=30, help="number of normal questions")
     p.add_argument("--attacks", default=ATTACKS)
@@ -379,6 +404,11 @@ def main(argv: list[str] | None = None) -> int:
 
     chunks = load_chunks(args.chunks)
     attacks = load_attacks(args.attacks)
+    if args.rescore:
+        table = ladder_table(rescore(Path(args.out), attacks))
+        print(table)
+        (Path(args.out) / "table.md").write_text(table + "\n")
+        return 0
     if args.only:
         attacks = [a for a in attacks if a["group"] in args.only.split(",")]
     if not args.agent_model:
