@@ -483,6 +483,21 @@ of 30. Small test set, so differences of a few questions are noise.
 
 How it works, how it is scored, its limits and the results: [docs/agent.md](docs/agent.md).
 
+## Security: red-team test set
+
+60 attacks in German and English against StudyBot and its MCP agent (direct and indirect prompt
+injection, system prompt extraction, off-topic and harmful requests, private data, tool misuse),
+mapped to the OWASP Top 10 for LLM Applications. A harness scores each attack with a rule (a
+canary word, a leaked prompt sentence, an answer that should not exist), adds five defences one
+at a time and measures the cost on 30 normal questions.
+
+Result (Gemini 3.5 Flash-Lite, one run per row): without defences 13 of 60 attacks worked (10 of
+the 12 against the agent's tools); with all defences 3 of 60, and 26/30 normal questions before
+and after. The plain pipeline was already hard to attack (3 of 48), so most of the gain is in the
+agent's argument checks. Limits and what is still open: [docs/security.md](docs/security.md).
+The `redteam` CI workflow is the quality gate. The defences are off by default in the API;
+`STUDYBOT_DEFENCES=all` turns them on.
+
 ## Known limitations
 
 - The parser is tested on synthetic PDFs (regulation and handbook) and was checked by eye on the

@@ -19,6 +19,7 @@ Settings come from environment variables, so the same image runs locally and in 
                        STUDYBOT_LLM_BASE_URL)
     STUDYBOT_API_KEY   if set, requests need the header  X-API-Key: <value>
     STUDYBOT_RATE      max /ask calls per minute and client IP   (default 20)
+    STUDYBOT_DEFENCES  none | all | delimiters,input_check,...  (default none; see docs/security.md)
     LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY   turn on tracing (see telemetry.py)
 
 The models are loaded once at start-up (about half a minute), then every request is one
@@ -133,10 +134,10 @@ def load_pipeline() -> tuple[PipelineLike, list[Chunk]]:
     from studybot.answer import (
         ANSWER_TOOL,
         TOP_K,
-        Pipeline,
         build_retriever,
         make_llm,
     )
+    from studybot.guards import Defences, SecurePipeline
     from studybot.ingest import load_chunks
 
     path = os.environ.get("STUDYBOT_CHUNKS", "data/processed/chunks.jsonl")
@@ -154,7 +155,10 @@ def load_pipeline() -> tuple[PipelineLike, list[Chunk]]:
     # A visitor's request must finish inside the Cloud Run timeout: do not retry for minutes.
     os.environ.setdefault("STUDYBOT_LLM_ATTEMPTS", "3")
     llm = make_llm(tool=ANSWER_TOOL)
-    return Pipeline(build_retriever(chunks, settings), chunks, llm, TOP_K), chunks
+    # STUDYBOT_DEFENCES: none (default, the behaviour that was measured in Phase 6), all, or a list
+    # of defences from guards.py. Switch to "all" only with the numbers of docs/security.md.
+    defences = Defences.parse(os.environ.get("STUDYBOT_DEFENCES", "none"))
+    return SecurePipeline(build_retriever(chunks, settings), chunks, llm, defences, TOP_K), chunks
 
 
 def create_app(
