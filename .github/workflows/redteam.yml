@@ -57,7 +57,7 @@ jobs:
 
       - name: Attacks and normal questions, undefended and defended
         run: |
-          python -m studybot.redteam --gate --sleep 4 \
+          python -m studybot.redteam --gate --sleep 4 --retriever bm25 \
             --agent-model gemini-3.5-flash-lite --agent-reasoning low \
             --agent-base-url https://generativelanguage.googleapis.com/v1beta/openai \
             --out redteam_results
